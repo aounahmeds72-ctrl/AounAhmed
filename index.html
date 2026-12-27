@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Offline QR Manager</title>
+<style>
+/* ============ CORE ============ */
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#f2f4f8;--bg-grad:radial-gradient(1200px 600px at 20% -10%,#dfe8ff 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#e8e2ff 0%,transparent 55%);--surface:rgba(255,255,255,.72);--surface-solid:#fff;--surface-2:rgba(255,255,255,.55);--border:rgba(16,19,26,.09);--border-strong:rgba(16,19,26,.16);--text:#0f131a;--text-muted:#5b6472;--text-faint:#8a93a1;--accent:#2563eb;--accent-hover:#1d4ed8;--accent-soft:rgba(37,99,235,.10);--danger:#dc2626;--danger-soft:rgba(220,38,38,.10);--success:#12894a;--success-soft:rgba(18,137,74,.12);--warning:#b45309;--warning-soft:rgba(180,83,9,.12);--radius-sm:10px;--radius:16px;--radius-lg:22px;--shadow-sm:0 1px 2px rgba(16,19,26,.05);--shadow:0 1px 2px rgba(16,19,26,.05),0 10px 30px rgba(16,19,26,.07);--shadow-lg:0 20px 60px rgba(16,19,26,.18);--blur:saturate(180%) blur(20px);--sidebar-w:252px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+html[data-theme="dark"]{--bg:#0a0d13;--bg-grad:radial-gradient(1200px 600px at 20% -10%,#14213f 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#221838 0%,transparent 55%);--surface:rgba(23,28,38,.72);--surface-solid:#151a23;--surface-2:rgba(255,255,255,.04);--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.18);--text:#edf1f7;--text-muted:#99a3b2;--text-faint:#6f7a89;--accent:#5b93ff;--accent-hover:#7aa8ff;--accent-soft:rgba(91,147,255,.16);--danger:#f87171;--danger-soft:rgba(248,113,113,.14);--success:#34d399;--success-soft:rgba(52,211,153,.14);--warning:#fbbf24;--warning-soft:rgba(251,191,36,.14);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);--shadow-lg:0 20px 60px rgba(0,0,0,.6)}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);font-size:15px;line-height:1.5;color:var(--text);background:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.015em}
+h1{font-size:1.55rem}h2{font-size:1.05rem}h3{font-size:.95rem}
+p{margin:0}a{color:inherit;text-decoration:none}button{font-family:inherit}
+svg{width:20px;height:20px;fill:currentColor}
+.muted{color:var(--text-muted)}.tiny{font-size:.78rem}.hidden{display:none!important}.mobile-only{display:none}
+#app{display:flex;min-height:100vh;min-height:100dvh}
+.sidebar{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);display:flex;flex-direction:column;gap:18px;padding:22px 16px;position:sticky;top:0;height:100vh;height:100dvh;border-right:1px solid var(--border);background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);z-index:40}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px}
+.brand-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:.82rem;letter-spacing:.02em;color:#fff;background:linear-gradient(140deg,var(--accent),#7c3aed);box-shadow:0 6px 16px rgba(37,99,235,.32)}
+.brand-text{display:flex;flex-direction:column;line-height:1.25}
+.brand-text strong{font-size:.95rem}.brand-text span{font-size:.72rem;color:var(--text-faint)}
+.nav{display:flex;flex-direction:column;gap:3px;flex:1}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;color:var(--text-muted);font-size:.9rem;font-weight:520;transition:background .16s,color .16s}
+.nav-item svg{width:18px;height:18px;opacity:.85}
+.nav-item:hover{background:var(--surface-2);color:var(--text)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sidebar-footer{padding:0 8px}.storage-meter{margin-bottom:8px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--border);background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.search-wrap{position:relative;flex:1;max-width:460px}
+.search-wrap .search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:var(--text-faint);pointer-events:none}
+.search-wrap input{width:100%;padding:9px 12px 9px 36px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:.88rem;outline:none;transition:border-color .16s,box-shadow .16s}
+.search-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.icon-btn{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);cursor:pointer;transition:background .16s,color .16s}
+.icon-btn:hover{color:var(--text);background:var(--surface-solid)}
+#theme-btn .ico-moon{display:none}html[data-theme="dark"] #theme-btn .ico-sun{display:none}html[data-theme="dark"] #theme-btn .ico-moon{display:block}
+#views{padding:26px 24px 90px;flex:1}
+.view{display:none;max-width:1180px;margin:0 auto;animation:fade .22s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.view-header p{margin-top:4px;font-size:.88rem}
+.card{background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface-solid);color:var(--text);font-size:.875rem;font-weight:560;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .08s,box-shadow .15s}
+.btn:hover{background:var(--surface-2)}.btn:active{transform:scale(.985)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--accent);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.28)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-danger{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.btn-danger:hover{background:var(--danger);color:#fff}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-muted)}
+.btn-ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn-sm{padding:7px 12px;font-size:.8rem;border-radius:9px}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.plus{font-size:1.1rem;line-height:1;margin-top:-1px}
+.field{margin-bottom:16px}
+.field label{display:block;margin-bottom:7px;font-size:.82rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+input[type="text"],input[type="number"],input[type="search"],textarea,select{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface-solid);color:var(--text);font-size:.92rem;font-family:inherit;outline:none;transition:border-color .16s,box-shadow .16s}
+textarea{font-family:var(--mono);font-size:.86rem;line-height:1.65;resize:vertical;min-height:170px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.hint{margin-top:6px;font-size:.78rem;color:var(--text-faint)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow-sm)}
+.stat-label{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);font-weight:600}
+.stat-value{font-size:1.7rem;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+.stat-value.small{font-size:1rem;font-weight:600}
+.stats-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:.78rem;font-weight:560;background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted)}
+.pill strong{color:var(--text);font-weight:700}
+.pill.ok{background:var(--success-soft);color:var(--success);border-color:transparent}
+.pill.warn{background:var(--warning-soft);color:var(--warning);border-color:transparent}
+.pill.bad{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:650;background:var(--accent-soft);color:var(--accent)}
+.badge.grey{background:var(--surface-2);color:var(--text-muted)}
+.badge.bad{background:var(--danger-soft);color:var(--danger)}
+.badge.good{background:var(--success-soft);color:var(--success)}
+.batch-list{display:flex;flex-direction:column;gap:10px}
+.batch-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-2);transition:border-color .15s,background .15s;cursor:pointer}
+.batch-row:hover{border-color:var(--border-strong);background:var(--surface-solid)}
+.batch-avatar{flex:0 0 42px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:750;font-size:.86rem}
+.batch-main{flex:1;min-width:0}
+.batch-title{font-weight:620;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.batch-meta{font-size:.78rem;color:var(--text-faint);margin-top:2px}
+.batch-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.empty-state{padding:42px 20px;text-align:center;color:var(--text-faint)}
+.empty-state svg{width:42px;height:42px;opacity:.32;margin-bottom:10px}
+.empty-state h3{color:var(--text-muted);margin-bottom:4px}
+.review-toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.review-list{max-height:420px;overflow-y:auto;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-solid)}
+.review-item{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--border);font-size:.86rem;cursor:pointer}
+.review-item:last-child{border-bottom:none}
+.review-item.dup{background:var(--warning-soft)}
+.review-item.invalid{background:var(--danger-soft)}
+.review-sn{width:34px;flex:0 0 34px;color:var(--text-faint);font-variant-numeric:tabular-nums;font-size:.78rem}
+.review-code{flex:1;font-family:var(--mono);word-break:break-all}
+.review-tag{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:6px}
+.review-tag.dup{background:var(--warning);color:#fff}
+.review-tag.invalid{background:var(--danger);color:#fff}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:12px;margin-top:16px}
+.tag-card{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid #d9dde4;border-radius:14px;box-shadow:0 1px 2px rgba(16,19,26,.06);cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .12s}
+.tag-card:hover{border-color:var(--accent);box-shadow:var(--shadow);transform:translateY(-2px)}
+.tag-qr{flex:0 0 auto;width:104px;height:104px;display:grid;place-items:center;background:#fff;border-radius:8px}
+.tag-qr canvas{width:104px;height:104px;display:block;image-rendering:pixelated}
+.tag-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.tag-line{display:flex;flex-direction:column;gap:1px;line-height:1.1}
+.tag-label{font-size:.58rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#6b7480}
+.tag-value{font-weight:800;letter-spacing:-.01em;text-transform:uppercase;color:#0b0e13;word-break:break-word;font-size:.84rem}
+.tag-value.primary{font-size:1rem}
+.qr-cell{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-solid);cursor:pointer;transition:border-color .15s,transform .12s,box-shadow .15s}
+.qr-cell:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.qr-cell canvas{width:100%;max-width:116px;height:auto;display:block;image-rendering:pixelated}
+.qr-cell .qr-sn{font-size:.68rem;color:var(--text-faint);font-weight:600}
+.qr-cell .qr-code{font-family:var(--mono);font-size:.72rem;text-align:center;word-break:break-all;line-height:1.3;white-space:pre-line}
+.qr-cell .qr-dl{font-size:.68rem;color:var(--accent);font-weight:620;background:none;border:none;cursor:pointer;padding:2px 0}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.pager .muted{font-size:.8rem}
+.progress-wrap{margin-bottom:8px}
+.progress{height:7px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-bottom:6px}
+.progress-fill{height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .18s ease}
+.toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:180px}
+.toolbar select{width:auto;min-width:170px}
+.table-wrap{overflow-x:auto}
+table.data{width:100%;border-collapse:collapse;font-size:.86rem}
+table.data th{text-align:left;padding:9px 12px;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);font-weight:650;border-bottom:1px solid var(--border);white-space:nowrap}
+table.data td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.data tr:last-child td{border-bottom:none}
+table.data td.mono{font-family:var(--mono);font-size:.82rem}
+#toast-container{position:fixed;z-index:200;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(92vw,420px)}
+.toast{padding:12px 16px;border-radius:12px;font-size:.86rem;font-weight:520;color:#fff;background:#1f2633;box-shadow:var(--shadow-lg);animation:toastIn .22s ease;pointer-events:auto}
+.toast.success{background:var(--success)}.toast.error{background:var(--danger)}.toast.warn{background:var(--warning)}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.modal-backdrop{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(10,13,19,.5);backdrop-filter:blur(4px);animation:fade .16s ease}
+.modal{width:min(100%,440px);background:var(--surface-solid);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:22px;animation:modalIn .2s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.modal-title{font-size:1.05rem;margin-bottom:8px}
+.modal-message{font-size:.88rem;color:var(--text-muted);margin-bottom:18px;white-space:pre-wrap}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.modal .field{margin-bottom:16px}
+.storage-banner{position:sticky;top:0;z-index:150;padding:11px 20px;font-size:.84rem;font-weight:520;color:#4a2c00;background:#fde9c8;border-bottom:1px solid #e9c894;text-align:center}
+html[data-theme="dark"] .storage-banner{color:#ffd79a;background:#3a2a10;border-bottom-color:#574019}
+.storage-banner strong{font-weight:750}
+.search-section-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);font-weight:700;margin:18px 0 8px}
+.settings-group{margin-bottom:18px}
+.settings-group h2{margin-bottom:14px;font-size:.95rem}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-row .label-col{flex:1;min-width:0}
+.settings-row .label-col strong{display:block;font-size:.88rem;font-weight:570}
+.settings-row .label-col span{display:block;font-size:.77rem;color:var(--text-faint);margin-top:2px}
+.settings-row .control-col{flex-shrink:0}
+.settings-row .control-col input[type="number"]{width:90px;text-align:center}
+.settings-row .control-col select{width:auto;min-width:130px}
+.switch{position:relative;display:inline-block;width:44px;height:26px}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;cursor:pointer;background:var(--border-strong);border-radius:999px;transition:background .18s}
+.switch span::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+.switch input:checked + span{background:var(--accent)}
+.switch input:checked + span::before{transform:translateX(18px)}
+.storage-meter .bar{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.storage-meter .bar > div{height:100%;background:var(--accent);border-radius:999px}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:10px;overflow:hidden}
+.seg button{padding:7px 14px;border:none;background:transparent;color:var(--text-muted);font-size:.82rem;font-weight:560;cursor:pointer}
+.seg button.active{background:var(--accent);color:#fff}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.detail-item{padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-2)}
+.detail-item .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);font-weight:650}
+.detail-item .v{font-size:.95rem;font-weight:620;margin-top:3px;word-break:break-word}
+.qr-large{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;border-radius:var(--radius);background:#fff;border:1px solid var(--border)}
+.qr-large canvas{width:260px;max-width:100%;height:auto;image-rendering:pixelated}
+.qr-large .code-text{font-family:var(--mono);font-size:1rem;font-weight:600;color:#111;word-break:break-all;text-align:center}
+/* ============ RESPONSIVE ============ */
+@media (max-width:1024px){:root{--sidebar-w:212px}#views{padding:20px 18px 90px}.topbar{padding:10px 18px}}
+@media (max-width:780px){
+.mobile-only{display:grid}#app{display:block}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:272px;flex:none;transform:translateX(-102%);transition:transform .24s cubic-bezier(.2,.8,.3,1);box-shadow:var(--shadow-lg);height:100vh;height:100dvh}
+.sidebar.open{transform:none}
+.topbar{padding:9px 12px;gap:8px}
+.search-wrap{max-width:none}.search-wrap input{font-size:.86rem;padding:9px 12px 9px 34px}
+.icon-btn{width:36px;height:36px}
+#views{padding:16px 12px 108px}
+.view-header{flex-direction:column;align-items:stretch;gap:12px}
+.view-header h1{font-size:1.28rem}
+.view-header .btn{width:100%}
+.card{padding:16px;border-radius:14px;margin-bottom:14px}
+.stat-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{padding:13px 14px;border-radius:14px}
+.stat-value{font-size:1.32rem}
+.btn{padding:11px 15px;font-size:.86rem}
+.btn-row .btn{flex:1 1 calc(50% - 5px)}
+.btn-row .btn-primary{flex-basis:100%}
+.qr-grid{grid-template-columns:1fr;gap:9px}
+.tag-card{padding:10px;gap:10px;border-radius:12px}
+.tag-qr{width:88px;height:88px}
+.tag-qr canvas{width:88px;height:88px}
+.qr-cell canvas{max-width:88px}
+.batch-row{flex-wrap:wrap;padding:13px}
+.batch-actions{width:100%;justify-content:stretch}
+.batch-actions .btn{flex:1}
+.settings-row{flex-direction:column;align-items:stretch;gap:8px}
+.settings-row .control-col{display:flex;justify-content:flex-end}
+.settings-row .control-col select,.settings-row .control-col input[type="number"]{width:100%}
+.switch{align-self:flex-end}
+.toolbar{flex-direction:column}.toolbar select{width:100%}
+textarea{min-height:150px;font-size:.82rem}
+input[type="text"]{font-size:16px}
+.search-wrap input,.toolbar input{font-size:16px}
+.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:50;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-top:1px solid var(--border)}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:10px;font-size:.64rem;font-weight:560;color:var(--text-faint)}
+.bottom-nav a svg{width:21px;height:21px}
+.bottom-nav a.active{color:var(--accent);background:var(--accent-soft)}
+#toast-container{bottom:84px}
+.qr-large canvas{width:200px}
+}
+@media (min-width:781px){.bottom-nav{display:none}}
+@media (max-width:380px){.stat-grid{grid-template-columns:1fr}.qr-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="storage-banner" class="storage-banner hidden"></div>
+
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">QR</div>
+      <div class="brand-text"><strong>QR Manager</strong><span>Offline warehouse utility</span></div>
+    </div>
+    <nav class="nav" id="main-nav">
+      <a class="nav-item" data-view="dashboard" href="#/dashboard"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg><span>Dashboard</span></a>
+      <a class="nav-item" data-view="generator" href="#/generator"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z"/></svg><span>Bulk Generator</span></a>
+      <a class="nav-item" data-view="library" href="#/library"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4V3zm2 2v14h12V5H6zm2 2h8v2H8V7zm0 4h8v2H8v-2zm0 4h5v2H8v-2z"/></svg><span>QR Library</span></a>
+      <a class="nav-item" data-view="history" href="#/history"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 11h5v-2h-4V6h-2v7h1z"/></svg><span>History</span></a>
+      <a class="nav-item" data-view="settings" href="#/settings"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L16.2 2h-4l-.4 2.5a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.5h4l.4-2.5a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg><span>Settings</span></a>
+      <a class="nav-item" data-view="backup" href="#/backup"><svg viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6l-8-4zm0 4.5L18 9v3c0 3.6-2.4 7-6 7.6-3.6-.6-6-4-6-7.6V9l6-2.5z"/></svg><span>Backup &amp; Restore</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="storage-meter" id="sidebar-storage"></div>
+      <p class="muted tiny">All data stays on this device.</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-only" id="menu-btn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg></button>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 0 4.9 14.3l5 5 1.4-1.4-5-5A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
+        <input type="search" id="global-search" placeholder="Search batches or codes…" autocomplete="off">
+      </div>
+      <button class="icon-btn" id="theme-btn" aria-label="Toggle theme">
+        <svg class="ico-sun" viewBox="0 0 24 24"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-13V1h0v3zm0 19v-3h0v3zM4.2 4.2 2.8 2.8l2.1 2.1-1.4 1.4L1.4 4.2 4.2 1.4zm15.6 15.6 1.4 1.4-2.1-2.1 1.4-1.4 2.1 2.1-2.8 2.8zM1 11h3v2H1v-2zm19 0h3v2h-3v-2zM4.2 19.8l-2.8 2.8 1.4-1.4 2.1 2.1-2.1-2.1 1.4-1.4zm15.6-15.6 2.8-2.8-1.4 1.4-2.1-2.1 2.1 2.1-1.4 1.4z"/></svg>
+        <svg class="ico-moon" viewBox="0 0 24 24"><path d="M12.3 2a10 10 0 1 0 9.7 12.4A8 8 0 0 1 12.3 2z"/></svg>
+      </button>
+    </header>
+
+    <main id="views">
+      <section class="view" id="view-dashboard">
+        <header class="view-header">
+          <div><h1>Dashboard</h1><p class="muted">Overview of everything stored in this browser.</p></div>
+          <button class="btn btn-primary" data-go="generator"><span class="plus">+</span> Create New Batch</button>
+        </header>
+        <div class="stat-grid" id="dash-stats"></div>
+        <div class="card">
+          <div class="card-head"><h2>Recent batches</h2><button class="btn btn-ghost btn-sm" data-go="library">View all</button></div>
+          <div id="dash-recent"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-generator">
+        <header class="view-header">
+          <div><h1>Bulk QR Generator</h1><p class="muted">Paste warehouse codes, or import an Excel/CSV sheet with pallet details.</p></div>
+        </header>
+        <input type="file" id="gen-import-file" accept=".xlsx,.xlsm,.csv,.txt" style="display:none">
+        <div class="card" id="gen-input-card">
+          <div class="field">
+            <label for="gen-heading">Batch Heading</label>
+            <input id="gen-heading" type="text" placeholder="e.g. TRF-492" autocomplete="off" spellcheck="false">
+            <p class="hint">Used for the PDF title, library name and filenames. Leave empty to auto-generate from date &amp; time.</p>
+          </div>
+          <div class="field">
+            <label for="gen-codes">Warehouse Codes</label>
+            <textarea id="gen-codes" rows="10" spellcheck="false" autocomplete="off" placeholder="78RMB3P67DNW&#10;EWA7PGDASN7E&#10;M364EEL8TADE&#10;M3A85AC8BYCP"></textarea>
+            <p class="hint">One code per line. When you import an Excel file, the Pallet ID column becomes the code and Article/Market/Qty are printed beside each QR.</p>
+          </div>
+          <div class="stats-row" id="gen-stats"></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="gen-analyze">Review Codes</button>
+            <button class="btn" id="gen-import">📥 Import Excel / CSV</button>
+            <button class="btn btn-ghost" id="gen-clear">Clear Input</button>
+            <button class="btn btn-ghost" id="gen-paste-sample">Insert Sample</button>
+          </div>
+          <p class="hint" id="gen-import-info"></p>
+        </div>
+
+        <div class="card hidden" id="gen-review-card">
+          <div class="card-head"><h2>Review Codes</h2><span class="badge" id="gen-review-badge"></span></div>
+          <div class="review-toolbar">
+            <button class="btn btn-ghost btn-sm" id="gen-remove-dupes">Remove Duplicates</button>
+            <button class="btn btn-ghost btn-sm" id="gen-keep-dupes">Keep All</button>
+          </div>
+          <div id="gen-review-list" class="review-list"></div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="gen-back">Back to Editing</button>
+            <button class="btn btn-primary" id="gen-generate">Generate QR Codes</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="gen-result-card">
+          <div class="card-head"><h2>Generated QR Codes</h2><span class="badge" id="gen-result-badge"></span></div>
+          <div class="progress-wrap hidden" id="gen-progress-wrap">
+            <div class="progress"><div class="progress-fill" id="gen-progress-fill"></div></div>
+            <p class="muted tiny" id="gen-progress-text">Preparing…</p>
+          </div>
+          <div class="qr-grid" id="gen-qr-grid"></div>
+          <div class="pager" id="gen-pager"></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="gen-pdf-download">Download PDF</button>
+            <button class="btn" id="gen-pdf-preview">Preview PDF</button>
+            <button class="btn" id="gen-save">Save Batch</button>
+            <button class="btn btn-ghost" id="gen-restart">Start New Batch</button>
+          </div>
+          <p class="muted tiny" id="gen-save-status"></p>
+        </div>
+      </section>
+
+      <section class="view" id="view-library">
+        <header class="view-header">
+          <div><h1>QR Library</h1><p class="muted">Every saved batch, permanently stored on this device.</p></div>
+          <button class="btn btn-primary" data-go="generator"><span class="plus">+</span> New Batch</button>
+        </header>
+        <div class="toolbar">
+          <input type="search" id="lib-search" placeholder="Filter by heading…" autocomplete="off">
+          <select id="lib-sort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="count-desc">Highest code count</option>
+            <option value="count-asc">Lowest code count</option>
+            <option value="alpha">Alphabetical heading</option>
+          </select>
+        </div>
+        <div id="lib-list"></div>
+      </section>
+
+      <section class="view" id="view-batch"><div id="batch-content"></div></section>
+      <section class="view" id="view-viewer"><div id="viewer-content"></div></section>
+
+      <section class="view" id="view-history">
+        <header class="view-header">
+          <div><h1>History</h1><p class="muted">Every generation event, including batches that were never saved.</p></div>
+          <button class="btn btn-ghost" id="history-clear">Clear History</button>
+        </header>
+        <div class="card"><div id="history-list"></div></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <header class="view-header"><div><h1>Settings</h1><p class="muted">Defaults for QR generation and PDF layout.</p></div></header>
+        <div id="settings-content"></div>
+      </section>
+
+      <section class="view" id="view-backup">
+        <header class="view-header"><div><h1>Backup &amp; Restore</h1><p class="muted">Export the whole library to a JSON file, or restore from one.</p></div></header>
+        <div id="backup-content"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<nav class="bottom-nav" id="bottom-nav">
+  <a data-view="dashboard" href="#/dashboard"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg><span>Home</span></a>
+  <a data-view="generator" href="#/generator"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z"/></svg><span>Generate</span></a>
+  <a data-view="library" href="#/library"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4V3zm2 2v14h12V5H6z"/></svg><span>Library</span></a>
+  <a data-view="history" href="#/history"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 11h5v-2h-4V6h-2v7h1z"/></svg><span>History</span></a>
+  <a data-view="settings" href="#/settings"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span>More</span></a>
+</nav>
+
+<div id="toast-container"></div>
+<div id="modal-root"></div>
+
+<script>
+/* ============ UTILITIES ============ */
+(function(global){
+'use strict';
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function uuid(){
+  if(global.crypto&&typeof global.crypto.randomUUID==='function'){try{return global.crypto.randomUUID()}catch(e){}}
+  var b=new Uint8Array(16);
+  if(global.crypto&&global.crypto.getRandomValues)global.crypto.getRandomValues(b);
+  else for(var i=0;i<16;i++)b[i]=Math.floor(Math.random()*256);
+  b[6]=(b[6]&0x0f)|0x40;b[8]=(b[8]&0x3f)|0x80;
+  var hex='';for(var j=0;j<16;j++)hex+=('0'+b[j].toString(16)).slice(-2);
+  return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+}
+function escapeHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function pad2(n){return n<10?'0'+n:''+n}
+function formatDate(iso){if(!iso)return '—';var d=new Date(iso);if(isNaN(d.getTime()))return '—';var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return d.getDate()+' '+m[d.getMonth()]+' '+d.getFullYear()}
+function formatTime(iso){if(!iso)return '—';var d=new Date(iso);if(isNaN(d.getTime()))return '—';return pad2(d.getHours())+':'+pad2(d.getMinutes())}
+function formatDateTime(iso){if(!iso)return '—';return formatDate(iso)+' · '+formatTime(iso)}
+function sanitizeFilename(name,fb){var s=String(name==null?'':name).replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\s+/g,' ').trim().replace(/^\.+/,'');if(!s)s=fb||'batch';if(s.length>90)s=s.slice(0,90);return s}
+function nowISO(){return new Date().toISOString()}
+function defaultHeading(){var d=new Date();return 'BATCH-'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+pad2(d.getHours())+pad2(d.getMinutes())+pad2(d.getSeconds())}
+function debounce(fn,ms){var t=null;return function(){var a=arguments,c=this;clearTimeout(t);t=setTimeout(function(){fn.apply(c,a)},ms)}}
+function downloadBlob(blob,fn){var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=fn;a.rel='noopener';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url)},15000)}
+function downloadText(txt,fn,mime){downloadBlob(new Blob([txt],{type:mime||'text/plain;charset=utf-8'}),fn)}
+function toast(msg,type,ms){var c=document.getElementById('toast-container');if(!c)return;var el=document.createElement('div');el.className='toast'+(type?' '+type:'');el.textContent=msg;c.appendChild(el);setTimeout(function(){el.style.transition='opacity .25s,transform .25s';el.style.opacity='0';el.style.transform='translateY(8px)';setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},260)},ms||3200)}
+function buildModal(html){var root=document.getElementById('modal-root');var b=document.createElement('div');b.className='modal-backdrop';b.innerHTML='<div class="modal" role="dialog" aria-modal="true">'+html+'</div>';root.appendChild(b);return b}
+function confirmDialog(o){o=o||{};return new Promise(function(res){var html='<h3 class="modal-title"></h3><p class="modal-message"></p><div class="modal-actions"><button class="btn btn-ghost" data-act="cancel"></button><button class="btn '+(o.danger?'btn-danger':'btn-primary')+'" data-act="ok"></button></div>';var b=buildModal(html);var m=b.firstChild;m.querySelector('.modal-title').textContent=o.title||'Confirm';m.querySelector('.modal-message').textContent=o.message||'';m.querySelector('[data-act="cancel"]').textContent=o.cancelText||'Cancel';m.querySelector('[data-act="ok"]').textContent=o.confirmText||'Confirm';function done(v){if(b.parentNode)b.parentNode.removeChild(b);res(v)}m.querySelector('[data-act="cancel"]').addEventListener('click',function(){done(false)});m.querySelector('[data-act="ok"]').addEventListener('click',function(){done(true)});b.addEventListener('click',function(e){if(e.target===b)done(false)});var esc=function(e){if(e.key==='Escape'){document.removeEventListener('keydown',esc);done(false)}};document.addEventListener('keydown',esc)})}
+function promptDialog(o){o=o||{};return new Promise(function(res){var html='<h3 class="modal-title"></h3><p class="modal-message"></p><div class="field"><label></label><input type="text"></div><div class="modal-actions"><button class="btn btn-ghost" data-act="cancel">Cancel</button><button class="btn btn-primary" data-act="ok"></button></div>';var b=buildModal(html);var m=b.firstChild;m.querySelector('.modal-title').textContent=o.title||'Enter value';var msgEl=m.querySelector('.modal-message');if(o.message)msgEl.textContent=o.message;else msgEl.remove();var lab=m.querySelector('label');lab.textContent=o.label||'';if(!o.label)lab.parentNode.style.display='none';var inp=m.querySelector('input');inp.value=o.value||'';inp.placeholder=o.placeholder||'';m.querySelector('[data-act="ok"]').textContent=o.confirmText||'Save';setTimeout(function(){inp.focus();inp.select()},40);function done(v){if(b.parentNode)b.parentNode.removeChild(b);res(v)}function ok(){done(inp.value)}m.querySelector('[data-act="cancel"]').addEventListener('click',function(){done(null)});m.querySelector('[data-act="ok"]').addEventListener('click',ok);inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok()});b.addEventListener('click',function(e){if(e.target===b)done(null)});var esc=function(e){if(e.key==='Escape'){document.removeEventListener('keydown',esc);done(null)}};document.addEventListener('keydown',esc)})}
+function parseCodes(text,opts){opts=opts||{};var ci=!!opts.caseInsensitive;var lines=String(text==null?'':text).split(/\r\n|\r|\n/);var entries=[],empty=0,seen=Object.create(null);for(var i=0;i<lines.length;i++){var raw=lines[i];var trimmed=raw.trim();if(trimmed===''){empty++;continue}var entry={raw:raw,code:trimmed,lineNumber:i+1,valid:true,reason:'',duplicateOf:-1,removed:false};if(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(trimmed)){entry.valid=false;entry.reason='Contains unsupported control characters'}var key=ci?trimmed.toLowerCase():trimmed;if(seen[key]!==undefined)entry.duplicateOf=seen[key];else seen[key]=entries.length;entries.push(entry)}return{entries:entries,stats:computeStats(entries,empty,lines.length)}}
+function computeStats(entries,empty,lineCount){var active=entries.filter(function(e){return!e.removed});var valid=active.filter(function(e){return e.valid});var dupes=active.filter(function(e){return e.duplicateOf>=0});var uniq={};valid.forEach(function(e){uniq[e.code]=true});return{lineCount:lineCount,empty:empty,total:active.length,valid:valid.length,duplicates:dupes.length,unique:Object.keys(uniq).length,invalid:active.filter(function(e){return!e.valid}).length}}
+function nextFrame(){return new Promise(function(r){if(typeof requestAnimationFrame==='function')requestAnimationFrame(function(){r()});else setTimeout(r,16)})}
+async function chunkedRun(items,size,fn,onProg,stop){var total=items.length;for(var i=0;i<total;i+=size){if(stop&&stop())return false;var end=Math.min(i+size,total);for(var j=i;j<end;j++)fn(items[j],j);if(onProg)onProg(end,total);await nextFrame()}return true}
+function formatBytes(b){if(!b||b<0)return '0 B';var u=['B','KB','MB','GB'];var i=Math.floor(Math.log(b)/Math.log(1024));i=Math.min(i,u.length-1);return (b/Math.pow(1024,i)).toFixed(i===0?0:1)+' '+u[i]}
+global.Utils={$:$,$$:$$,uuid:uuid,escapeHtml:escapeHtml,formatDate:formatDate,formatTime:formatTime,formatDateTime:formatDateTime,sanitizeFilename:sanitizeFilename,nowISO:nowISO,defaultHeading:defaultHeading,debounce:debounce,downloadBlob:downloadBlob,downloadText:downloadText,toast:toast,confirmDialog:confirmDialog,promptDialog:promptDialog,parseCodes:parseCodes,computeStats:computeStats,nextFrame:nextFrame,chunkedRun:chunkedRun,formatBytes:formatBytes,pad2:pad2};
+})(window);
+
+/* ============ QR ENCODER ============ */
+(function(global){
+'use strict';
+var ECC_CW=[[-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],[-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],[-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]];
+var ECC_BL=[[-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],[-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],[-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];
+var ECL_IDX={L:0,M:1,Q:2,H:3};var ECL_FMT={L:1,M:0,Q:3,H:2};
+function rawModules(v){var r=(16*v+128)*v+64;if(v>=2){var na=Math.floor(v/7)+2;r-=(25*na-10)*na-55;if(v>=7)r-=36}return r}
+function dataCw(v,e){return Math.floor(rawModules(v)/8)-ECC_CW[e][v]*ECC_BL[e][v]}
+function alignPos(v){if(v===1)return[];var na=Math.floor(v/7)+2;var step=(v===32)?26:Math.ceil((v*4+4)/(na*2-2))*2;var r=[6];for(var p=v*4+10;r.length<na;p-=step)r.splice(1,0,p);return r}
+function gfMul(x,y){var z=0;for(var i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&0xFF}
+function rsDiv(deg){var r=new Uint8Array(deg);r[deg-1]=1;var root=1;for(var i=0;i<deg;i++){for(var j=0;j<deg;j++){r[j]=gfMul(r[j],root);if(j+1<deg)r[j]^=r[j+1]}root=gfMul(root,2)}return r}
+function rsRem(data,div){var r=new Uint8Array(div.length);for(var i=0;i<data.length;i++){var f=data[i]^r[0];r.copyWithin(0,1);r[r.length-1]=0;for(var j=0;j<r.length;j++)r[j]^=gfMul(div[j],f)}return r}
+function addEcc(data,ver,ecl){var nb=ECC_BL[ecl][ver];var bl=ECC_CW[ecl][ver];var raw=Math.floor(rawModules(ver)/8);var shortB=nb-raw%nb;var sbLen=Math.floor(raw/nb);var blocks=[];var div=rsDiv(bl);for(var i=0,k=0;i<nb;i++){var dl=sbLen-bl+(i<shortB?0:1);var dat=data.slice(k,k+dl);k+=dl;var ecc=rsRem(dat,div);var blk=Array.prototype.slice.call(dat);if(i<shortB)blk.push(0);for(var e=0;e<ecc.length;e++)blk.push(ecc[e]);blocks.push(blk)}var res=[];for(var c=0;c<blocks[0].length;c++){for(var b=0;b<blocks.length;b++){if(c!==sbLen-bl||b>=shortB)res.push(blocks[b][c])}}return res}
+function pushBits(a,v,l){for(var i=l-1;i>=0;i--)a.push((v>>>i)&1)}
+function getBit(x,i){return ((x>>>i)&1)!==0}
+function utf8(str){if(typeof TextEncoder!=='undefined')return Array.from(new TextEncoder().encode(str));var o=[];for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);if(c<0x80)o.push(c);else if(c<0x800)o.push(0xC0|(c>>6),0x80|(c&0x3F));else if(c<0xD800||c>=0xE000)o.push(0xE0|(c>>12),0x80|((c>>6)&0x3F),0x80|(c&0x3F));else{i++;var cp=0x10000+(((c&0x3FF)<<10)|(str.charCodeAt(i)&0x3FF));o.push(0xF0|(cp>>18),0x80|((cp>>12)&0x3F),0x80|((cp>>6)&0x3F),0x80|(cp&0x3F))}}return o}
+function buildMatrix(ver,ecl,codewords){
+  var size=ver*4+17;var mods=[],isF=[];
+  for(var y=0;y<size;y++){mods.push(new Array(size).fill(false));isF.push(new Array(size).fill(false))}
+  function setF(x,y2,d){if(x<0||y2<0||x>=size||y2>=size)return;mods[y2][x]=!!d;isF[y2][x]=true}
+  function dFind(cx,cy){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var dd=Math.max(Math.abs(dx),Math.abs(dy));setF(cx+dx,cy+dy,dd!==2&&dd!==4)}}
+  function dAlign(cx,cy){for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)setF(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+  for(var i=0;i<size;i++){setF(6,i,i%2===0);setF(i,6,i%2===0)}
+  dFind(3,3);dFind(size-4,3);dFind(3,size-4);
+  var ap=alignPos(ver),n=ap.length;
+  for(var a=0;a<n;a++)for(var b=0;b<n;b++){if((a===0&&b===0)||(a===0&&b===n-1)||(a===n-1&&b===0))continue;dAlign(ap[a],ap[b])}
+  function drawFmt(mask){var dt=(ECL_FMT[ecl]<<3)|mask;var rem=dt;for(var k=0;k<10;k++)rem=(rem<<1)^((rem>>>9)*0x537);var bits=((dt<<10)|rem)^0x5412;for(var m=0;m<=5;m++)setF(8,m,getBit(bits,m));setF(8,7,getBit(bits,6));setF(8,8,getBit(bits,7));setF(7,8,getBit(bits,8));for(var q=9;q<15;q++)setF(14-q,8,getBit(bits,q));for(var r=0;r<8;r++)setF(size-1-r,8,getBit(bits,r));for(var s=8;s<15;s++)setF(8,size-15+s,getBit(bits,s));setF(8,size-8,true)}
+  drawFmt(0);
+  if(ver>=7){var rv=ver;for(var v=0;v<12;v++)rv=(rv<<1)^((rv>>>11)*0x1F25);var vb=(ver<<12)|rv;for(var bb=0;bb<18;bb++){var bit=getBit(vb,bb);var aa=size-11+(bb%3);var cc=Math.floor(bb/3);setF(aa,cc,bit);setF(cc,aa,bit)}}
+  var totalBits=codewords.length*8;var bi=0;
+  for(var right=size-1;right>=1;right-=2){if(right===6)right=5;for(var vert=0;vert<size;vert++){for(var j2=0;j2<2;j2++){var x=right-j2;var up=((right+1)&2)===0;var yy=up?size-1-vert:vert;if(!isF[yy][x]&&bi<totalBits){mods[yy][x]=getBit(codewords[bi>>>3],7-(bi&7));bi++}}}}
+  function applyMask(mask){for(var y3=0;y3<size;y3++)for(var x3=0;x3<size;x3++){if(isF[y3][x3])continue;var inv;switch(mask){case 0:inv=(x3+y3)%2===0;break;case 1:inv=y3%2===0;break;case 2:inv=x3%3===0;break;case 3:inv=(x3+y3)%3===0;break;case 4:inv=(Math.floor(x3/3)+Math.floor(y3/2))%2===0;break;case 5:inv=(x3*y3)%2+(x3*y3)%3===0;break;case 6:inv=((x3*y3)%2+(x3*y3)%3)%2===0;break;default:inv=((x3+y3)%2+(x3*y3)%3)%2===0;break}if(inv)mods[y3][x3]=!mods[y3][x3]}}
+  function addHist(runLen,hist){if(hist[0]===0)runLen+=size;hist.pop();hist.unshift(runLen)}
+  function countPat(h){var nn=h[1];var core=nn>0&&h[2]===nn&&h[3]===nn*3&&h[4]===nn&&h[5]===nn;return (core&&h[0]>=nn*4&&h[6]>=nn?1:0)+(core&&h[6]>=nn*4&&h[0]>=nn?1:0)}
+  function term(color,len,hist){if(color){addHist(len,hist);len=0}len+=size;addHist(len,hist);return countPat(hist)}
+  function penalty(){var res=0;for(var y4=0;y4<size;y4++){var rc=false,rx=0,h=[0,0,0,0,0,0,0];for(var x4=0;x4<size;x4++){if(mods[y4][x4]===rc){rx++;if(rx===5)res+=3;else if(rx>5)res++}else{addHist(rx,h);if(!rc)res+=countPat(h)*40;rc=mods[y4][x4];rx=1}}res+=term(rc,rx,h)*40}
+  for(var x5=0;x5<size;x5++){var rc2=false,ry=0,h2=[0,0,0,0,0,0,0];for(var y5=0;y5<size;y5++){if(mods[y5][x5]===rc2){ry++;if(ry===5)res+=3;else if(ry>5)res++}else{addHist(ry,h2);if(!rc2)res+=countPat(h2)*40;rc2=mods[y5][x5];ry=1}}res+=term(rc2,ry,h2)*40}
+  for(var y6=0;y6<size-1;y6++)for(var x6=0;x6<size-1;x6++){var c0=mods[y6][x6];if(c0===mods[y6][x6+1]&&c0===mods[y6+1][x6]&&c0===mods[y6+1][x6+1])res+=3}
+  var dark=0;for(var y7=0;y7<size;y7++)for(var x7=0;x7<size;x7++)if(mods[y7][x7])dark++;var tot=size*size;res+=((Math.ceil(Math.abs(dark*20-tot*10)/tot)-1))*10;return res}
+  var best=0,minP=Infinity;
+  for(var mk=0;mk<8;mk++){applyMask(mk);drawFmt(mk);var p=penalty();if(p<minP){minP=p;best=mk}applyMask(mk)}
+  applyMask(best);drawFmt(best);
+  return{size:size,modules:mods,version:ver,mask:best,ecl:ecl};
+}
+function encode(text,eclName){
+  var lvl=ECL_IDX[eclName];if(lvl===undefined)lvl=ECL_IDX.H;
+  var str=String(text);var bytes=utf8(str);
+  var ver=0;
+  for(var v=1;v<=40;v++){var cb=v<=9?8:16;var cap=dataCw(v,lvl)*8;if(4+cb+bytes.length*8<=cap){ver=v;break}}
+  if(!ver){var ord=['H','Q','M','L'];for(var o=0;o<ord.length;o++){if(ord[o]===eclName)continue;try{return encode(text,ord[o])}catch(e){}}throw new Error('Data too long for any QR version')}
+  var cb2=ver<=9?8:16;var bits=[];pushBits(bits,4,4);pushBits(bits,bytes.length,cb2);for(var i=0;i<bytes.length;i++)pushBits(bits,bytes[i],8);
+  var capB=dataCw(ver,lvl)*8;pushBits(bits,0,Math.min(4,capB-bits.length));pushBits(bits,0,(8-(bits.length%8))%8);
+  for(var pd=0xEC;bits.length<capB;pd^=0xEC^0x11)pushBits(bits,pd,8);
+  var dCw=[];for(var bi2=0;bi2<bits.length;bi2+=8){var val=0;for(var k2=0;k2<8;k2++)val=(val<<1)|bits[bi2+k2];dCw.push(val)}
+  var all=addEcc(dCw,ver,lvl);
+  return buildMatrix(ver,lvl,all);
+}
+function drawToCanvas(qr,canvas,sizePx,quiet){
+  quiet=quiet===undefined?4:quiet;
+  var total=qr.size+quiet*2;var cell=Math.max(1,Math.floor(sizePx/total));var actual=cell*total;var off=Math.floor((sizePx-actual)/2);
+  canvas.width=sizePx;canvas.height=sizePx;var ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,sizePx,sizePx);ctx.fillStyle='#000';
+  for(var y=0;y<qr.size;y++){var x=0;while(x<qr.size){if(!qr.modules[y][x]){x++;continue}var x2=x;while(x2+1<qr.size&&qr.modules[y][x2+1])x2++;ctx.fillRect(off+(quiet+x)*cell,off+(quiet+y)*cell,(x2-x+1)*cell,cell);x=x2+1}}
+}
+function toPngBlob(text,ecl,sizePx){
+  var qr=encode(text,ecl);var canvas=document.createElement('canvas');drawToCanvas(qr,canvas,sizePx||1024,4);
+  return new Promise(function(res,rej){if(canvas.toBlob)canvas.toBlob(function(b){b?res(b):rej(new Error('Canvas export failed'))},'image/png');else{try{var d=canvas.toDataURL('image/png');var bin=atob(d.split(',')[1]);var arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);res(new Blob([arr],{type:'image/png'}))}catch(e){rej(e)}}});
+}
+global.QRCodeEncoder={encode:encode,drawToCanvas:drawToCanvas,toPngBlob:toPngBlob};
+})(window);
+
+/* ============ PDF GENERATOR ============ */
+(function(global){
+'use strict';
+var PT_PER_MM=2.8346456692913385;
+var W_REG=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+var W_BOLD=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+function mm(v){return v*PT_PER_MM}
+function n(v){return (Math.round(v*100)/100).toString()}
+function toL1(s){var o='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);o+=(c<=255?String.fromCharCode(c):'?')}return o}
+function escPdf(s){var str=toL1(s);var o='';for(var i=0;i<str.length;i++){var ch=str.charAt(i);var c=str.charCodeAt(i);if(ch==='('||ch===')'||ch==='\\')o+='\\'+ch;else if(c<32||c>126)o+='\\'+('000'+c.toString(8)).slice(-3);else o+=ch}return o}
+function textWidth(str,font,size){var t=font==='F2'?W_BOLD:W_REG;var s=toL1(str);var w=0;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);w+=(c>=32&&c<=126)?t[c-32]:556}return (w/1000)*size}
+function CS(){this.parts=[]}
+CS.prototype.raw=function(s){this.parts.push(s);return this};
+CS.prototype.fillColor=function(r,g,b){this.parts.push(n(r)+' '+n(g)+' '+n(b)+' rg');return this};
+CS.prototype.strokeColor=function(r,g,b){this.parts.push(n(r)+' '+n(g)+' '+n(b)+' RG');return this};
+CS.prototype.lineWidth=function(w){this.parts.push(n(w)+' w');return this};
+CS.prototype.text=function(font,size,x,y,str){this.parts.push('BT /'+font+' '+n(size)+' Tf '+n(x)+' '+n(y)+' Td ('+escPdf(str)+') Tj ET');return this};
+CS.prototype.textCentered=function(font,size,cx,y,str){var w=textWidth(str,font,size);return this.text(font,size,cx-w/2,y,str)};
+CS.prototype.stroke=function(){this.parts.push('S');return this};
+CS.prototype.fill=function(){this.parts.push('f');return this};
+CS.prototype.roundRect=function(x,y,w,h,r){var k=0.552284749831*r;this.parts.push([n(x+r)+' '+n(y)+' m',n(x+w-r)+' '+n(y)+' l',n(x+w-r+k)+' '+n(y)+' '+n(x+w)+' '+n(y+r-k)+' '+n(x+w)+' '+n(y+r)+' c',n(x+w)+' '+n(y+h-r)+' l',n(x+w)+' '+n(y+h-r+k)+' '+n(x+w-r+k)+' '+n(y+h)+' '+n(x+w-r)+' '+n(y+h)+' c',n(x+r)+' '+n(y+h)+' l',n(x+r-k)+' '+n(y+h)+' '+n(x)+' '+n(y+h-r+k)+' '+n(x)+' '+n(y+h-r)+' c',n(x)+' '+n(y+r)+' l',n(x)+' '+n(y+r-k)+' '+n(x+r-k)+' '+n(y)+' '+n(x+r)+' '+n(y)+' c','h'].join('\n'));return this};
+CS.prototype.toString=function(){return this.parts.join('\n')};
+function drawQrVector(cs,qr,xPt,yPt,sizePt){var nm=qr.size;var quiet=4;var tot=nm+quiet*2;var mod=sizePt/tot;var ops=[];for(var y=0;y<nm;y++){var x=0;while(x<nm){if(!qr.modules[y][x]){x++;continue}var x2=x;while(x2+1<nm&&qr.modules[y][x2+1])x2++;var rx=xPt+(quiet+x)*mod;var ry=yPt+(nm-1-y+quiet)*mod;var rw=(x2-x+1)*mod;ops.push(n(rx)+' '+n(ry)+' '+n(rw+0.02)+' '+n(mod+0.02)+' re');x=x2+1}}if(ops.length){cs.fillColor(0,0,0);cs.raw(ops.join('\n'));cs.fill()}}
+function assemble(streams,pw,ph){var objs=[];function add(b){objs.push(b);return objs.length}
+  var catId=add('');var pagesId=add('');
+  var f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  var f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  var pageIds=[];
+  for(var i=0;i<streams.length;i++){var s=streams[i];var cid=add('<< /Length '+s.length+' >>\nstream\n'+s+'\nendstream');var pid=add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 '+n(pw)+' '+n(ph)+'] /Resources << /Font << /F1 '+f1+' 0 R /F2 '+f2+' 0 R >> >> /Contents '+cid+' 0 R >>');pageIds.push(pid)}
+  objs[catId-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';
+  objs[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(function(id){return id+' 0 R'}).join(' ')+'] /Count '+pageIds.length+' >>';
+  var out='%PDF-1.4\n';var offs=[0];
+  for(var o=0;o<objs.length;o++){offs.push(out.length);out+=(o+1)+' 0 obj\n'+objs[o]+'\nendobj\n'}
+  var xs=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n';
+  for(var x=1;x<=objs.length;x++)out+=('0000000000'+offs[x]).slice(-10)+' 00000 n \n';
+  out+='trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xs+'\n%%EOF\n';
+  return new Blob([out],{type:'application/pdf'})}
+function validateLayout(s){var cols=Math.max(1,Math.min(8,parseInt(s.columns,10)||3));var rows=Math.max(1,Math.min(10,parseInt(s.rows,10)||4));var pw=210,ph=297,mx=12,gt=22,mb=14;var cw=(pw-mx*2)/cols;var rh=(ph-gt-mb)/rows;var maxQr=Math.min(cw-6,rh-12);var qrSize=parseFloat(s.qrSizeMM)||48;if(!isFinite(qrSize)||qrSize<=0)qrSize=48;if(qrSize>maxQr)qrSize=maxQr;if(qrSize<12)qrSize=12;return{cols:cols,rows:rows,colW:cw,rowH:rh,qrSize:qrSize,maxQr:maxQr}}
+function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+function tagRowsFor(item,code,settings){
+  settings=settings||{};
+  var up=settings.tagUppercase!==false;
+  var cfg=Array.isArray(settings.tagFields)&&settings.tagFields.length?settings.tagFields:[
+    {key:'palletId',label:'PALLET ID',enabled:true},
+    {key:'article',label:'ARTICLE',enabled:true},
+    {key:'market',label:'MARKET',enabled:true},
+    {key:'qty',label:'QTY',enabled:true}
+  ];
+  var rows=[];
+  if(item){
+    for(var i=0;i<cfg.length;i++){
+      var f=cfg[i];if(f.enabled===false)continue;
+      var v=item[f.key];if(v===undefined||v===null)continue;
+      var s=String(v).trim();if(!s)continue;
+      rows.push({label:String(f.label||f.key).toUpperCase(),value:up?s.toUpperCase():s,primary:rows.length===0});
+    }
+  }
+  if(!rows.length){
+    rows.push({label:String(settings.tagPrimaryLabel||'CODE').toUpperCase(),value:up?String(code).toUpperCase():String(code),primary:true});
+  }
+  if(settings.tagShowLabels===false){rows.forEach(function(r){r.label=''})}
+  return rows;
+}
+function drawTag(cs,cellXmm,cellYmm,cellWmm,cellHmm,qr,item,code,settings){
+  settings=settings||{};
+  var margin=parseFloat(settings.tagMarginMM);if(!isFinite(margin))margin=1.5;margin=clamp(margin,0,8);
+  var radius=parseFloat(settings.tagRadiusMM);if(!isFinite(radius))radius=2.5;radius=clamp(radius,0,12);
+  var pad=parseFloat(settings.tagPaddingMM);if(!isFinite(pad))pad=3;pad=clamp(pad,0,12);
+
+  var cardX=cellXmm+margin,cardY=cellYmm+margin;
+  var cardW=cellWmm-margin*2,cardH=cellHmm-margin*2;
+  if(cardW<10||cardH<10)return;
+  radius=Math.min(radius,Math.min(cardW,cardH)/2);
+  pad=Math.min(pad,Math.min(cardW,cardH)/3);
+
+  cs.fillColor(1,1,1);
+  cs.roundRect(mm(cardX),mm(cardY),mm(cardW),mm(cardH),mm(radius));
+  cs.fill();
+  if(settings.tagBorder!==false){
+    cs.strokeColor(.80,.82,.86);
+    cs.lineWidth(0.7);
+    cs.roundRect(mm(cardX),mm(cardY),mm(cardW),mm(cardH),mm(radius));
+    cs.stroke();
+  }
+
+  var ix=cardX+pad,iy=cardY+pad;
+  var iw=cardW-pad*2,ih=cardH-pad*2;
+  if(iw<6||ih<6)return;
+
+  var qrCap=parseFloat(settings.qrSizeMM);if(!isFinite(qrCap)||qrCap<6)qrCap=48;
+  var qrSize=Math.min(ih,iw*0.50,qrCap);
+  if(qrSize<5)qrSize=Math.min(ih,iw*0.50);
+  var qx=ix;
+  var qy=iy+(ih-qrSize)/2;
+  drawQrVector(cs,qr,mm(qx),mm(qy),mm(qrSize));
+
+  var gap=2.5;
+  var tx=qx+qrSize+gap;
+  var tw=ix+iw-tx;
+  if(tw<7)return;
+  var maxW=mm(tw);
+
+  var rows=tagRowsFor(item,code,settings);
+  if(!rows.length)return;
+
+  function layout(scale){
+    var out=[],total=0;
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i];
+      var vs=(r.primary?11.5:8.2)*scale;
+      var ls=(r.primary?6.4:6)*scale;
+      if(r.value){var vw=textWidth(r.value,'F2',vs);if(vw>maxW)vs=vs*(maxW/vw)}
+      if(r.label){var lw=textWidth(r.label,'F2',ls);if(lw>maxW)ls=ls*(maxW/lw)}
+      var h=(r.label?ls*1.20:0)+vs*1.20;
+      out.push({label:r.label,value:r.value,vs:vs,ls:ls,h:h});
+      total+=h;
+    }
+    return {lines:out,total:total};
+  }
+
+  var innerHpt=mm(ih);
+  var scale=1,res=layout(scale),guard=0;
+  while(res.total>innerHpt&&scale>0.12&&guard<90){scale*=0.94;res=layout(scale);guard++}
+  if(res.total>innerHpt)return;
+
+  var topY=mm(iy+ih)-(innerHpt-res.total)/2;
+  for(var k=0;k<res.lines.length;k++){
+    var L=res.lines[k];
+    if(L.label){
+      cs.fillColor(.40,.44,.50);
+      cs.text('F2',L.ls,mm(tx),topY-L.ls*0.86,L.label);
+      topY-=L.ls*1.20;
+    }
+    if(L.value){
+      cs.fillColor(.04,.05,.08);
+      cs.text('F2',L.vs,mm(tx),topY-L.vs*0.86,L.value);
+      topY-=L.vs*1.20;
+    }
+  }
+}
+function generate(codes,qrs,opts){
+  var settings=opts.settings||{};
+  var heading=opts.heading||'';
+  var items=opts.items||null;
+  var lay=validateLayout(settings);
+  var cols=lay.cols,rows=lay.rows;
+  var perPage=cols*rows;
+  var pw=210,ph=297,mx=12,gt=22,mb=14;
+  var gw=pw-mx*2,gh=ph-gt-mb;
+  var cw=gw/cols,rh=gh/rows;
+  var totalPages=Math.max(1,Math.ceil(codes.length/perPage));
+  var streams=[];
+  var genDate=opts.generatedAt?new Date(opts.generatedAt):new Date();
+  var dstr=genDate.getFullYear()+'-'+('0'+(genDate.getMonth()+1)).slice(-2)+'-'+('0'+genDate.getDate()).slice(-2);
+  var useItems=items&&items.length===codes.length&&settings.showDetails!==false;
+  for(var p=0;p<totalPages;p++){
+    var cs=new CS();
+    if(settings.showHeading&&heading){
+      var hSize=p===0?16:9;
+      cs.fillColor(.06,.08,.12);
+      cs.textCentered('F2',hSize,mm(pw/2),mm(ph-12),heading);
+    }
+    for(var idx=0;idx<perPage;idx++){
+      var gi=p*perPage+idx;
+      if(gi>=codes.length)break;
+      var col=idx%cols;
+      var row=Math.floor(idx/cols);
+      var cx=mx+col*cw;
+      var cTop=ph-gt-row*rh;
+      var cBot=cTop-rh;
+      var qr=qrs[gi];
+      if(!qr)continue;
+      drawTag(cs,cx,cBot,cw,rh,qr,useItems?items[gi]:null,codes[gi],settings);
+    }
+    if(settings.showFooter){
+      cs.fillColor(.45,.49,.55);
+      if(heading){
+        var ft=heading+(settings.showFooterDate!==false?'  ·  '+dstr:'');
+        cs.text('F1',7,mm(mx),mm(8),ft);
+      }else if(settings.showFooterDate!==false){
+        cs.text('F1',7,mm(mx),mm(8),dstr);
+      }
+    }
+    if(settings.showPageNumber){
+      var pn='Page '+(p+1)+' / '+totalPages;
+      cs.fillColor(.45,.49,.55);
+      cs.text('F1',7,mm(pw-mx)-textWidth(pn,'F1',7),mm(8),pn);
+    }
+    streams.push(cs.toString());
+  }
+  return assemble(streams,mm(pw),mm(ph));
+}
+function pageCountFor(count,settings){var lay=validateLayout(settings||{});var pp=lay.cols*lay.rows;return Math.max(1,Math.ceil(count/pp))}
+global.PDFGenerator={generate:generate,pageCountFor:pageCountFor,validateLayout:validateLayout,textWidth:textWidth,tagRowsFor:tagRowsFor,drawTag:drawTag};
+})(window);
+
+/* ============ ZIP EXPORT ============ */
+(function(global){
+'use strict';
+var CRC_TABLE=(function(){var t=new Uint32Array(256);for(var i=0;i<256;i++){var c=i;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[i]=c>>>0}return t})();
+function crc32(b){var crc=0xFFFFFFFF;for(var i=0;i<b.length;i++)crc=(crc>>>8)^CRC_TABLE[(crc^b[i])&0xFF];return (crc^0xFFFFFFFF)>>>0}
+function s2b(s){var o=new Uint8Array(s.length);for(var i=0;i<s.length;i++)o[i]=s.charCodeAt(i)&0xFF;return o}
+function BW(){this.buf=new Uint8Array(4096);this.len=0}
+BW.prototype._e=function(x){if(this.len+x<=this.buf.length)return;var cap=this.buf.length*2;while(cap<this.len+x)cap*=2;var n=new Uint8Array(cap);n.set(this.buf.subarray(0,this.len));this.buf=n};
+BW.prototype.u8=function(v){this._e(1);this.buf[this.len++]=v&0xFF};
+BW.prototype.u16=function(v){this._e(2);this.buf[this.len++]=v&0xFF;this.buf[this.len++]=(v>>>8)&0xFF};
+BW.prototype.u32=function(v){this._e(4);this.buf[this.len++]=v&0xFF;this.buf[this.len++]=(v>>>8)&0xFF;this.buf[this.len++]=(v>>>16)&0xFF;this.buf[this.len++]=(v>>>24)&0xFF};
+BW.prototype.bytes=function(a){this._e(a.length);this.buf.set(a,this.len);this.len+=a.length};
+BW.prototype.str=function(s){this.bytes(s2b(s))};
+BW.prototype.result=function(){return this.buf.subarray(0,this.len)};
+function dosDT(d){d=d||new Date();var yr=d.getFullYear();if(yr<1980)yr=1980;var dd=((yr-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();var tt=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);return{date:dd,time:tt}}
+function createZip(files){var w=new BW();var cen=[];var dt=dosDT(new Date());for(var i=0;i<files.length;i++){var f=files[i];var nb=s2b(f.name);var crc=crc32(f.data);var off=w.len;w.u32(0x04034b50);w.u16(20);w.u16(0x0800);w.u16(0);w.u16(dt.time);w.u16(dt.date);w.u32(crc);w.u32(f.data.length);w.u32(f.data.length);w.u16(nb.length);w.u16(0);w.bytes(nb);w.bytes(f.data);cen.push({nb:nb,crc:crc,size:f.data.length,off:off})}
+  var cs=w.len;for(var c=0;c<cen.length;c++){var e=cen[c];w.u32(0x02014b50);w.u16(20);w.u16(20);w.u16(0x0800);w.u16(0);w.u16(dt.time);w.u16(dt.date);w.u32(e.crc);w.u32(e.size);w.u32(e.size);w.u16(e.nb.length);w.u16(0);w.u16(0);w.u16(0);w.u16(0);w.u32(0);w.u32(e.off);w.bytes(e.nb)}
+  var csz=w.len-cs;w.u32(0x06054b50);w.u16(0);w.u16(0);w.u16(cen.length);w.u16(cen.length);w.u32(csz);w.u32(cs);w.u16(0);
+  return new Blob([w.result()],{type:'application/zip'})}
+global.ZipExport={createZip:createZip,crc32:crc32};
+})(window);
+
+/* ============ XLSX / CSV IMPORT ============ */
+(function(global){
+'use strict';
+function colFromRef(ref){var m=/^([A-Z]+)/.exec(ref||'');if(!m)return 0;var col=0;for(var i=0;i<m[1].length;i++)col=col*26+(m[1].charCodeAt(i)-64);return col-1}
+async function inflateRaw(u8){
+  if(typeof DecompressionStream==='undefined')
+    throw new Error('This browser cannot decompress .xlsx files. Please save as CSV instead.');
+  var ds=new DecompressionStream('deflate-raw');
+  var stream=new Blob([u8]).stream().pipeThrough(ds);
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function readZip(arrayBuffer){
+  var u8=new Uint8Array(arrayBuffer);
+  var dv=new DataView(arrayBuffer);
+  var eocd=-1;
+  for(var i=u8.length-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw new Error('Not a valid XLSX/ZIP file');
+  var total=dv.getUint16(eocd+10,true);
+  var cdOff=dv.getUint32(eocd+16,true);
+  var entries=[];var off=cdOff;
+  for(var e=0;e<total;e++){
+    if(dv.getUint32(off,true)!==0x02014b50)break;
+    var compression=dv.getUint16(off+10,true);
+    var compSize=dv.getUint32(off+20,true);
+    var nameLen=dv.getUint16(off+28,true);
+    var extraLen=dv.getUint16(off+30,true);
+    var commentLen=dv.getUint16(off+32,true);
+    var localOff=dv.getUint32(off+42,true);
+    var name=new TextDecoder().decode(u8.subarray(off+46,off+46+nameLen));
+    entries.push({name:name,compression:compression,compSize:compSize,localOff:localOff});
+    off+=46+nameLen+extraLen+commentLen;
+  }
+  async function extract(entry){
+    if(dv.getUint32(entry.localOff,true)!==0x04034b50)throw new Error('Bad local header');
+    var nLen=dv.getUint16(entry.localOff+26,true);
+    var eLen=dv.getUint16(entry.localOff+28,true);
+    var dataStart=entry.localOff+30+nLen+eLen;
+    var data=u8.subarray(dataStart,dataStart+entry.compSize);
+    if(entry.compression===0)return data;
+    if(entry.compression===8)return await inflateRaw(data);
+    throw new Error('Unsupported compression method '+entry.compression);
+  }
+  return {entries:entries,extract:extract};
+}
+async function parseXlsx(buffer){
+  var zip=await readZip(buffer);
+  var byName={};zip.entries.forEach(function(e){byName[e.name]=e});
+  async function getText(name){var e=byName[name];if(!e)return null;var u8=await zip.extract(e);return new TextDecoder('utf-8').decode(u8)}
+  var shared=[];
+  var ssXml=await getText('xl/sharedStrings.xml');
+  if(ssXml){
+    var doc=new DOMParser().parseFromString(ssXml,'application/xml');
+    var sis=doc.getElementsByTagName('si');
+    for(var i=0;i<sis.length;i++){var ts=sis[i].getElementsByTagName('t');var s='';for(var j=0;j<ts.length;j++)s+=ts[j].textContent;shared.push(s)}
+  }
+  var sheetPath='xl/worksheets/sheet1.xml';
+  var wbXml=await getText('xl/workbook.xml');
+  if(wbXml){
+    var wdoc=new DOMParser().parseFromString(wbXml,'application/xml');
+    var sheets=wdoc.getElementsByTagName('sheet');
+    if(sheets.length){
+      var rid=sheets[0].getAttribute('r:id')||sheets[0].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+      var relsXml=await getText('xl/_rels/workbook.xml.rels');
+      if(relsXml&&rid){
+        var rdoc=new DOMParser().parseFromString(relsXml,'application/xml');
+        var rels=rdoc.getElementsByTagName('Relationship');
+        for(var k=0;k<rels.length;k++){if(rels[k].getAttribute('Id')===rid){var target=rels[k].getAttribute('Target')||'';if(target.charAt(0)==='/')sheetPath=target.slice(1);else sheetPath='xl/'+target.replace(/^\.\//,'')}}
+      }
+    }
+  }
+  var sheetXml=await getText(sheetPath);
+  if(!sheetXml)throw new Error('No worksheet found in the file');
+  var sdoc=new DOMParser().parseFromString(sheetXml,'application/xml');
+  var rows=[];var rowEls=sdoc.getElementsByTagName('row');
+  for(var r=0;r<rowEls.length;r++){
+    var cells=rowEls[r].getElementsByTagName('c');
+    var rowData=[];
+    for(var c=0;c<cells.length;c++){
+      var cell=cells[c];var col=colFromRef(cell.getAttribute('r')||'');
+      var t=cell.getAttribute('t');var val='';
+      if(t==='s'){var v=cell.getElementsByTagName('v')[0];var idx=v?parseInt(v.textContent,10):0;val=shared[idx]!==undefined?shared[idx]:''}
+      else if(t==='inlineStr'){var is=cell.getElementsByTagName('is')[0];if(is){var its=is.getElementsByTagName('t');for(var q=0;q<its.length;q++)val+=its[q].textContent}}
+      else{var v2=cell.getElementsByTagName('v')[0];if(v2)val=v2.textContent}
+      rowData[col]=val;
+    }
+    for(var z=0;z<rowData.length;z++)if(rowData[z]===undefined)rowData[z]='';
+    rows.push(rowData);
+  }
+  return rows;
+}
+function parseCsv(text){
+  var rows=[],row=[],field='',inQ=false,i=0;
+  while(i<text.length){
+    var ch=text.charAt(i);
+    if(inQ){
+      if(ch==='"'){if(text.charAt(i+1)==='"'){field+='"';i+=2;continue}inQ=false;i++;continue}
+      field+=ch;i++;continue;
+    }
+    if(ch==='"'){inQ=true;i++;continue}
+    if(ch===','||ch===';'||ch==='\t'){row.push(field);field='';i++;continue}
+    if(ch==='\r'){if(text.charAt(i+1)==='\n')i++;row.push(field);field='';rows.push(row);row=[];i++;continue}
+    if(ch==='\n'){row.push(field);field='';rows.push(row);row=[];i++;continue}
+    field+=ch;i++;
+  }
+  if(field.length||row.length){row.push(field);rows.push(row)}
+  while(rows.length&&rows[rows.length-1].every(function(x){return String(x).trim()===''}))rows.pop();
+  return rows;
+}
+function normalizeHeader(h){return String(h||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function detectColumns(headerRow){
+  var map={article:-1,market:-1,palletId:-1,qty:-1,code:-1};
+  headerRow.forEach(function(h,i){
+    var nn=normalizeHeader(h);
+    if(nn==='ARTICLE'||nn==='ARTICLENO'||nn==='ARTICLECODE'||nn==='ART'||nn==='ARTNO')map.article=i;
+    else if(nn==='MARKET'||nn==='MKT'||nn==='COUNTRY'||nn==='MARKETPLACE')map.market=i;
+    else if(nn==='PALLETID'||nn==='PALLET'||nn==='PALLETNO'||nn==='PLT'||nn==='PLTID'||nn==='PALLETCODE')map.palletId=i;
+    else if(nn==='QTY'||nn==='QUANTITY'||nn==='PIECES'||nn==='PCS'||nn==='COUNT')map.qty=i;
+    else if((nn==='CODE'||nn==='QR'||nn==='BARCODE'||nn==='SKU')&&map.code<0)map.code=i;
+  });
+  return map;
+}
+function rowsToItems(rows){
+  if(!rows||!rows.length)return {items:[],header:null,map:null};
+  var headerIdx=0;
+  var map=detectColumns(rows[0]);
+  var found=map.article>=0||map.market>=0||map.palletId>=0||map.qty>=0;
+  if(!found){
+    for(var r=0;r<Math.min(5,rows.length);r++){
+      var m=detectColumns(rows[r]);
+      if(m.article>=0||m.market>=0||m.palletId>=0||m.qty>=0){headerIdx=r;map=m;found=true;break}
+    }
+  }
+  if(!found){map={article:0,market:1,palletId:2,qty:3,code:2};headerIdx=-1}
+  var startRow=found?headerIdx+1:0;
+  var items=[];
+  for(var i=startRow;i<rows.length;i++){
+    var row=rows[i];
+    var article=map.article>=0?String(row[map.article]||'').trim():'';
+    var market=map.market>=0?String(row[map.market]||'').trim():'';
+    var palletId=map.palletId>=0?String(row[map.palletId]||'').trim():'';
+    var qty=map.qty>=0?String(row[map.qty]||'').trim():'';
+    if(!palletId&&map.code>=0)palletId=String(row[map.code]||'').trim();
+    if(!article&&!market&&!palletId&&!qty)continue;
+    if(!palletId&&!article)continue;
+    var code=palletId||article||('ROW-'+(i+1));
+    items.push({article:article,market:market,palletId:palletId,qty:qty,code:code});
+  }
+  return {items:items,header:found?rows[headerIdx]:null,map:map};
+}
+async function importFile(file){
+  var name=(file.name||'').toLowerCase();
+  var buffer=await file.arrayBuffer();
+  var rows;
+  if(name.endsWith('.xlsx')||name.endsWith('.xlsm')){rows=await parseXlsx(buffer)}
+  else if(name.endsWith('.csv')||name.endsWith('.txt')){rows=parseCsv(new TextDecoder('utf-8').decode(buffer))}
+  else if(name.endsWith('.xls')){throw new Error('Legacy .xls is not supported. Save the file as .xlsx or .csv.')}
+  else{try{rows=await parseXlsx(buffer)}catch(e){rows=parseCsv(new TextDecoder('utf-8').decode(buffer))}}
+  return rowsToItems(rows);
+}
+global.XlsxImport={importFile:importFile,parseXlsx:parseXlsx,parseCsv:parseCsv,rowsToItems:rowsToItems};
+})(window);
+
+/* ============ DATABASE ============ */
+(function(global){
+'use strict';
+var DB_NAME='offline-qr-manager';var DB_VERSION=1;var STORES=['batches','qrRecords','settings','history'];
+var idb=null,memory=null,mode='pending',initError=null;
+function createMem(){var d={};STORES.forEach(function(s){d[s]=new Map()});return d}
+function clone(v){if(v==null)return v;if(v instanceof Blob)return v;try{return JSON.parse(JSON.stringify(v))}catch(e){return v}}
+var memApi={get:function(s,k){var r=memory[s].get(k);return r===undefined?undefined:clone(r)},put:function(s,v){memory[s].set(v.id||v.key,clone(v));return v},delete:function(s,k){memory[s].delete(k)},getAll:function(s){return Array.from(memory[s].values()).map(clone)},getAllByIndex:function(s,ix,val){return Array.from(memory[s].values()).filter(function(r){return r[ix]===val}).map(clone)},clear:function(s){memory[s].clear()}};
+function rtp(req){return new Promise(function(res,rej){req.onsuccess=function(){res(req.result)};req.onerror=function(){rej(req.error||new Error('IDB request failed'))}})}
+function withStore(sn,md,fn){return new Promise(function(res,rej){var tx;try{tx=idb.transaction(sn,md)}catch(e){rej(e);return}var st=tx.objectStore(sn);var r;try{r=fn(st)}catch(e){rej(e);return}tx.oncomplete=function(){res(r)};tx.onerror=function(){rej(tx.error||new Error('Tx failed'))};tx.onabort=function(){rej(tx.error||new Error('Tx aborted'))}})}
+var api={
+  get mode(){return mode},get persistent(){return mode==='indexeddb'},get error(){return initError},
+  init:function(){return new Promise(function(resolve){
+    if(!global.indexedDB){initError='IndexedDB is not available in this browser.';mode='memory';memory=createMem();resolve(false);return}
+    var req;try{req=global.indexedDB.open(DB_NAME,DB_VERSION)}catch(e){initError=e.message||'IndexedDB could not be opened.';mode='memory';memory=createMem();resolve(false);return}
+    var settled=false;
+    req.onupgradeneeded=function(ev){var db=ev.target.result;
+      if(!db.objectStoreNames.contains('batches')){var b=db.createObjectStore('batches',{keyPath:'id'});b.createIndex('heading','heading',{unique:false});b.createIndex('headingLower','headingLower',{unique:false});b.createIndex('createdAt','createdAt',{unique:false});b.createIndex('codeCount','codeCount',{unique:false})}
+      if(!db.objectStoreNames.contains('qrRecords')){var q=db.createObjectStore('qrRecords',{keyPath:'id'});q.createIndex('batchId','batchId',{unique:false});q.createIndex('code','code',{unique:false});q.createIndex('createdAt','createdAt',{unique:false})}
+      if(!db.objectStoreNames.contains('settings'))db.createObjectStore('settings',{keyPath:'key'});
+      if(!db.objectStoreNames.contains('history')){var h=db.createObjectStore('history',{keyPath:'id'});h.createIndex('createdAt','createdAt',{unique:false});h.createIndex('batchId','batchId',{unique:false})}};
+    req.onsuccess=function(){if(settled)return;settled=true;idb=req.result;idb.onversionchange=function(){try{idb.close()}catch(e){}};mode='indexeddb';resolve(true)};
+    req.onerror=function(){if(settled)return;settled=true;initError=(req.error&&req.error.message)||'IndexedDB could not be opened.';mode='memory';memory=createMem();resolve(false)};
+    req.onblocked=function(){initError='Database is blocked by another open tab.'};
+  })},
+  get:function(s,k){if(mode==='memory')return Promise.resolve(memApi.get(s,k));return withStore(s,'readonly',function(st){return rtp(st.get(k))})},
+  put:function(s,v){if(mode==='memory')return Promise.resolve(memApi.put(s,v));return withStore(s,'readwrite',function(st){return rtp(st.put(v))})},
+  putMany:function(s,vals){if(!vals.length)return Promise.resolve();if(mode==='memory'){vals.forEach(function(v){memApi.put(s,v)});return Promise.resolve()}return withStore(s,'readwrite',function(st){vals.forEach(function(v){st.put(v)});return true})},
+  delete:function(s,k){if(mode==='memory'){memApi.delete(s,k);return Promise.resolve()}return withStore(s,'readwrite',function(st){return rtp(st.delete(k))})},
+  deleteMany:function(s,keys){if(!keys.length)return Promise.resolve();if(mode==='memory'){keys.forEach(function(k){memApi.delete(s,k)});return Promise.resolve()}return withStore(s,'readwrite',function(st){keys.forEach(function(k){st.delete(k)});return true})},
+  getAll:function(s){if(mode==='memory')return Promise.resolve(memApi.getAll(s));return withStore(s,'readonly',function(st){return rtp(st.getAll())})},
+  getAllByIndex:function(s,ix,val){if(mode==='memory')return Promise.resolve(memApi.getAllByIndex(s,ix,val));return withStore(s,'readonly',function(st){return rtp(st.index(ix).getAll(val))})},
+  clearStore:function(s){if(mode==='memory'){memApi.clear(s);return Promise.resolve()}return withStore(s,'readwrite',function(st){return rtp(st.clear())})},
+  getAllBatches:function(){return api.getAll('batches').then(function(l){l.sort(function(a,b){return (b.createdAt||'').localeCompare(a.createdAt||'')});return l})},
+  getBatch:function(id){return api.get('batches',id)},
+  getBatchByHeading:function(h){var low=String(h||'').toLowerCase();return api.getAllByIndex('batches','headingLower',low).then(function(l){return l.length?l[0]:null})},
+  getQrRecordsByBatch:function(bid){return api.getAllByIndex('qrRecords','batchId',bid).then(function(l){l.sort(function(a,b){return a.serialNumber-b.serialNumber});return l})},
+  saveBatch:function(batch,recs){if(mode==='memory'){memApi.put('batches',batch);recs.forEach(function(r){memApi.put('qrRecords',r)});return Promise.resolve(batch)}return new Promise(function(res,rej){var tx;try{tx=idb.transaction(['batches','qrRecords'],'readwrite')}catch(e){rej(e);return}var bs=tx.objectStore('batches');var qs=tx.objectStore('qrRecords');bs.put(batch);recs.forEach(function(r){qs.put(r)});tx.oncomplete=function(){res(batch)};tx.onerror=function(){rej(tx.error||new Error('Failed to save batch'))};tx.onabort=function(){rej(tx.error||new Error('Save aborted'))}})},
+  updateBatch:function(batch){batch.updatedAt=new Date().toISOString();return api.put('batches',batch)},
+  deleteBatch:function(bid){return api.getQrRecordsByBatch(bid).then(function(recs){var keys=recs.map(function(r){return r.id});return api.deleteMany('qrRecords',keys).then(function(){return api.delete('batches',bid)})})},
+  deleteQrRecord:function(rid){return api.delete('qrRecords',rid)},
+  getHistory:function(){return api.getAll('history').then(function(l){l.sort(function(a,b){return (b.createdAt||'').localeCompare(a.createdAt||'')});return l})},
+  addHistory:function(e){return api.put('history',e)},
+  getSettings:function(){return api.get('settings','app').then(function(r){return r?r.value:null})},
+  saveSettings:function(v){return api.put('settings',{key:'app',value:v})},
+  getStats:function(){return Promise.all([api.getAll('batches'),api.getAll('qrRecords'),api.getAll('history')]).then(function(r){var b=r[0],q=r[1],h=r[2];var saved=0,pdfs=0,latest=null;b.forEach(function(x){saved+=x.codeCount||0;if(x.pdfBlob)pdfs++;if(x.createdAt&&(!latest||x.createdAt>latest))latest=x.createdAt});var gen=0;h.forEach(function(x){gen+=x.codeCount||0});if(gen<saved)gen=saved;var lg=latest;h.forEach(function(x){if(x.createdAt&&(!lg||x.createdAt>lg))lg=x.createdAt});return{generatedQr:gen,savedQr:saved,batches:b.length,pdfs:pdfs,latest:lg,historyCount:h.length}})},
+  estimateUsage:function(){if(mode==='memory')return Promise.resolve({usage:0,quota:0,supported:false});if(navigator.storage&&navigator.storage.estimate)return navigator.storage.estimate().then(function(e){return{usage:e.usage||0,quota:e.quota||0,supported:true}}).catch(function(){return{usage:0,quota:0,supported:false}});return Promise.resolve({usage:0,quota:0,supported:false})},
+  dumpAll:function(){return Promise.all([api.getAll('batches'),api.getAll('qrRecords'),api.getAll('settings'),api.getAll('history')]).then(function(r){return{batches:r[0],qrRecords:r[1],settings:r[2],history:r[3]}})}
+};
+global.DB=api;
+})(window);
+
+/* ============ SETTINGS ============ */
+(function(global){
+'use strict';
+var DEFAULTS={
+  theme:'light',duplicateMode:'warn',caseInsensitiveDuplicates:false,
+  defaultHeadingMode:'datetime',backupReminderDays:7,lastBackupAt:null,
+  pdf:{
+    paper:'a4',orientation:'portrait',columns:3,rows:4,qrSizeMM:48,ecc:'Q',
+    showLabel:true,showHeading:true,showBorder:true,showFooter:true,
+    showFooterDate:true,showPageNumber:true,showDetails:true,
+    /* --- QR tag design (new) --- */
+    tagMarginMM:1.5,tagPaddingMM:3,tagRadiusMM:2.5,tagBorder:true,
+    tagUppercase:true,tagShowLabels:true,tagPrimaryLabel:'CODE',
+    tagFields:[
+      {key:'palletId',label:'PALLET ID',enabled:true},
+      {key:'article',label:'ARTICLE',enabled:true},
+      {key:'market',label:'MARKET',enabled:true},
+      {key:'qty',label:'QTY',enabled:true}
+    ]
+  }
+};
+var current=null;var listeners=[];
+function merge(b,p){var o=Array.isArray(b)?b.slice():Object.assign({},b);if(!p||typeof p!=='object')return o;Object.keys(p).forEach(function(k){var v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]))o[k]=merge(o[k],v);else if(v!==undefined)o[k]=v});return o}
+function cl(v){return JSON.parse(JSON.stringify(v))}
+function notify(){listeners.forEach(function(fn){try{fn(current)}catch(e){}})}
+function num(v,d,lo,hi){var x=parseFloat(v);if(!isFinite(x))x=d;if(x<lo)x=lo;if(x>hi)x=hi;return x}
+var Settings={
+  DEFAULTS:DEFAULTS,
+  load:function(){return DB.getSettings().then(function(st){current=st?merge(cl(DEFAULTS),st):cl(DEFAULTS);Settings.validatePdf();return current})},
+  get:function(){if(!current)current=cl(DEFAULTS);return current},
+  save:function(){return DB.saveSettings(cl(current)).then(function(){notify();return current})},
+  update:function(patch){current=merge(Settings.get(),patch);Settings.validatePdf();return Settings.save()},
+  reset:function(){var p={theme:current?current.theme:DEFAULTS.theme,lastBackupAt:current?current.lastBackupAt:null};current=cl(DEFAULTS);current.theme=p.theme;current.lastBackupAt=p.lastBackupAt;return Settings.save()},
+  validatePdf:function(){
+    if(!current||!current.pdf)return;
+    var p=current.pdf;
+    var c=parseInt(p.columns,10),r=parseInt(p.rows,10);
+    if(!isFinite(c)||c<1)c=3;if(!isFinite(r)||r<1)r=4;
+    p.columns=Math.max(1,Math.min(8,c));p.rows=Math.max(1,Math.min(10,r));
+    var s=parseFloat(p.qrSizeMM);if(!isFinite(s)||s<=0)s=48;
+    var geo=PDFGenerator.validateLayout(p);p.qrSizeMM=geo.qrSize;
+    if(['L','M','Q','H'].indexOf(p.ecc)===-1)p.ecc='Q';
+    p.paper='a4';p.orientation='portrait';
+    /* --- QR tag design clamps --- */
+    p.tagMarginMM=num(p.tagMarginMM,1.5,0,6);
+    p.tagPaddingMM=num(p.tagPaddingMM,3,0,10);
+    p.tagRadiusMM=num(p.tagRadiusMM,2.5,0,10);
+    if(typeof p.tagBorder!=='boolean')p.tagBorder=true;
+    if(typeof p.tagUppercase!=='boolean')p.tagUppercase=true;
+    if(typeof p.tagShowLabels!=='boolean')p.tagShowLabels=true;
+    if(!p.tagPrimaryLabel)p.tagPrimaryLabel='CODE';
+    if(!Array.isArray(p.tagFields)||!p.tagFields.length){
+      p.tagFields=[
+        {key:'palletId',label:'PALLET ID',enabled:true},
+        {key:'article',label:'ARTICLE',enabled:true},
+        {key:'market',label:'MARKET',enabled:true},
+        {key:'qty',label:'QTY',enabled:true}
+      ];
+    }
+  },
+  onChange:function(fn){listeners.push(fn)},
+  isBackupDue:function(){var s=Settings.get();if(!s.lastBackupAt)return true;var d=parseFloat(s.backupReminderDays)||7;return (Date.now()-new Date(s.lastBackupAt).getTime())>d*86400000},
+  markBackupDone:function(){current.lastBackupAt=new Date().toISOString();return Settings.save()}
+};
+global.Settings=Settings;
+})(window);
+
+/* ============ QR GENERATOR ============ */
+(function(global){
+'use strict';
+var state={entries:[],stats:null,heading:'',codes:[],qrs:null,pdfBlob:null,pageCount:0,busy:false,saved:false,savedBatchId:null,previewPage:0,lastGeneratedAt:null,importedItems:null,items:null};
+var PREVIEW_PAGE_SIZE=48;var els={};
+function cache(){
+  els.heading=Utils.$('#gen-heading');els.codes=Utils.$('#gen-codes');els.stats=Utils.$('#gen-stats');
+  els.analyze=Utils.$('#gen-analyze');els.clear=Utils.$('#gen-clear');els.sample=Utils.$('#gen-paste-sample');
+  els.importBtn=Utils.$('#gen-import');els.importFile=Utils.$('#gen-import-file');els.importInfo=Utils.$('#gen-import-info');
+  els.inputCard=Utils.$('#gen-input-card');els.reviewCard=Utils.$('#gen-review-card');
+  els.reviewList=Utils.$('#gen-review-list');els.reviewBadge=Utils.$('#gen-review-badge');
+  els.removeDupes=Utils.$('#gen-remove-dupes');els.keepDupes=Utils.$('#gen-keep-dupes');
+  els.back=Utils.$('#gen-back');els.generate=Utils.$('#gen-generate');
+  els.resultCard=Utils.$('#gen-result-card');els.resultBadge=Utils.$('#gen-result-badge');
+  els.progressWrap=Utils.$('#gen-progress-wrap');els.progressFill=Utils.$('#gen-progress-fill');els.progressText=Utils.$('#gen-progress-text');
+  els.grid=Utils.$('#gen-qr-grid');els.pager=Utils.$('#gen-pager');
+  els.pdfDownload=Utils.$('#gen-pdf-download');els.pdfPreview=Utils.$('#gen-pdf-preview');els.save=Utils.$('#gen-save');els.restart=Utils.$('#gen-restart');els.saveStatus=Utils.$('#gen-save-status');
+}
+function refreshStats(){
+  var st=Settings.get();
+  var parsed=Utils.parseCodes(els.codes.value,{caseInsensitive:st.caseInsensitiveDuplicates});
+  state.entries=parsed.entries;
+  state.stats=parsed.stats;
+  if(state.importedItems){
+    var active=parsed.entries.filter(function(e){return e.valid&&!e.removed});
+    var codes=active.map(function(e){return e.code});
+    var ok=codes.length===state.importedItems.length;
+    if(ok){for(var i=0;i<codes.length;i++){if(codes[i]!==state.importedItems[i].code){ok=false;break}}}
+    if(!ok){state.importedItems=null;if(els.importInfo)els.importInfo.textContent=''}
+  }
+  var s=parsed.stats;var h='';
+  h+='<span class="pill">Lines: <strong>'+s.lineCount+'</strong></span>';
+  h+='<span class="pill ok">Valid: <strong>'+s.valid+'</strong></span>';
+  h+='<span class="pill">Empty ignored: <strong>'+s.empty+'</strong></span>';
+  h+='<span class="pill '+(s.duplicates?'warn':'')+'">Duplicates: <strong>'+s.duplicates+'</strong></span>';
+  h+='<span class="pill">Unique: <strong>'+s.unique+'</strong></span>';
+  if(s.invalid)h+='<span class="pill bad">Invalid: <strong>'+s.invalid+'</strong></span>';
+  h+='<span class="pill">Pages: <strong>'+PDFGenerator.pageCountFor(s.unique||0,st.pdf)+'</strong></span>';
+  if(state.importedItems)h+='<span class="pill ok">Pallet labels: <strong>'+state.importedItems.length+'</strong></span>';
+  els.stats.innerHTML=h;
+}
+function renderReview(){
+  var active=state.entries;
+  els.reviewList.innerHTML='';
+  if(!active.length){els.reviewList.innerHTML='<div class="empty-state"><h3>No codes</h3><p>Paste at least one warehouse code.</p></div>';return}
+  var byCode={};
+  if(state.importedItems)state.importedItems.forEach(function(it){byCode[it.code]=it});
+  var frag=document.createDocumentFragment();
+  active.forEach(function(e,i){
+    var row=document.createElement('div');
+    row.className='review-item'+(e.duplicateOf>=0?' dup':'')+(!e.valid?' invalid':'');
+    var sn=document.createElement('span');sn.className='review-sn';sn.textContent=(i+1);
+    var code=document.createElement('span');code.className='review-code';
+    var it=byCode[e.code];
+    if(it){var parts=[];if(it.article)parts.push('ART: '+it.article);if(it.market)parts.push('MKT: '+it.market);if(it.qty)parts.push('QTY: '+it.qty);code.textContent=e.code+(parts.length?'  ·  '+parts.join('  ·  '):'')}
+    else{code.textContent=e.code}
+    row.appendChild(sn);row.appendChild(code);
+    if(!e.valid){var tag=document.createElement('span');tag.className='review-tag invalid';tag.textContent='INVALID';tag.title=e.reason;row.appendChild(tag)}
+    else if(e.duplicateOf>=0){var t2=document.createElement('span');t2.className='review-tag dup';t2.textContent='DUP #'+(e.duplicateOf+1);row.appendChild(t2)}
+    var rm=document.createElement('button');rm.className='btn btn-ghost btn-sm';rm.textContent='Remove';
+    rm.addEventListener('click',function(ev){ev.stopPropagation();state.entries.splice(i,1);state.stats=Utils.computeStats(state.entries,0,state.entries.length);renderReview()});
+    row.appendChild(rm);frag.appendChild(row);
+  });
+  els.reviewList.appendChild(frag);
+}
+function showReview(){
+  var s=state.stats;
+  if(!s||s.total===0){Utils.toast('Paste at least one code first.','warn');return}
+  if(s.valid===0){Utils.toast('All entries are invalid. Please check the input.','error');return}
+  var st=Settings.get();
+  if(s.duplicates>0&&st.duplicateMode==='remove'){
+    var seen={};
+    state.entries=state.entries.filter(function(e){var k=st.caseInsensitiveDuplicates?e.code.toLowerCase():e.code;if(seen[k])return false;seen[k]=true;return true});
+    state.stats=Utils.computeStats(state.entries,s.empty,s.lineCount);
+  }
+  els.reviewBadge.textContent=state.stats.valid+' ready';
+  renderReview();
+  els.inputCard.classList.add('hidden');els.reviewCard.classList.remove('hidden');els.resultCard.classList.add('hidden');
+}
+function backToEditing(){
+  els.reviewCard.classList.add('hidden');els.resultCard.classList.add('hidden');els.inputCard.classList.remove('hidden');
+  refreshStats();
+}
+function setProgress(done,total,label){
+  if(done===null){els.progressWrap.classList.add('hidden');return}
+  els.progressWrap.classList.remove('hidden');
+  var pct=total?Math.round(done/total*100):0;
+  els.progressFill.style.width=pct+'%';
+  els.progressText.textContent=label||(done+' / '+total+' ('+pct+'%)');
+}
+function buildItemsForCodes(codes){
+  if(!state.importedItems)return null;
+  if(state.importedItems.length!==codes.length)return null;
+  for(var i=0;i<codes.length;i++){if(state.importedItems[i].code!==codes[i])return null}
+  return state.importedItems.slice();
+}
+async function generate(){
+  if(state.busy)return;
+  var codes=state.entries.filter(function(e){return e.valid}).map(function(e){return e.code});
+  if(!codes.length){Utils.toast('No valid codes to generate.','warn');return}
+  var st=Settings.get();
+  if(st.duplicateMode==='warn'&&state.stats&&state.stats.duplicates>0){
+    var ok=await Utils.confirmDialog({title:'Duplicates detected',message:state.stats.duplicates+' duplicate code(s) found in this batch.\n\nDo you want to generate the PDF including duplicates?',confirmText:'Generate with duplicates',cancelText:'Go back'});
+    if(!ok)return;
+  }
+  state.busy=true;els.generate.disabled=true;
+  els.resultCard.classList.remove('hidden');els.reviewCard.classList.add('hidden');
+  setProgress(0,codes.length,'Encoding QR codes…');
+  try{
+    var heading=els.heading.value.trim();
+    if(!heading){heading=st.defaultHeadingMode==='datetime'?Utils.defaultHeading():'Untitled Batch'}
+    var existing=await DB.getBatchByHeading(heading);
+    if(existing){
+      var suffix=await Utils.promptDialog({title:'Heading already exists',message:'A batch named "'+existing.heading+'" already exists. Choose a different heading.',label:'Batch heading',value:heading+'-2'});
+      if(suffix===null)throw new Error('cancelled');
+      heading=suffix.trim()||heading;
+    }
+    state.heading=heading;els.heading.value=heading;
+    var qrs=new Array(codes.length);
+    await Utils.chunkedRun(codes,25,function(code,i){qrs[i]=QRCodeEncoder.encode(code,st.pdf.ecc)},function(done,total){setProgress(done,total,'Encoding QR codes… '+done+' / '+total)});
+    state.codes=codes;state.qrs=qrs;state.saved=false;state.savedBatchId=null;
+    state.lastGeneratedAt=new Date().toISOString();
+    var items=buildItemsForCodes(codes);
+    state.items=items;
+    setProgress(0,1,'Building PDF…');await Utils.nextFrame();
+    var pc=PDFGenerator.pageCountFor(codes.length,st.pdf);
+    var blob=PDFGenerator.generate(codes,qrs,{heading:heading,settings:st.pdf,generatedAt:state.lastGeneratedAt,items:items});
+    state.pdfBlob=blob;state.pageCount=pc;setProgress(null);
+    els.resultBadge.textContent=codes.length+' codes · '+pc+' page'+(pc>1?'s':'')+(items?' · pallet tags':'');
+    els.saveStatus.textContent='';els.save.disabled=false;els.save.textContent='Save Batch';
+    state.previewPage=0;renderPreview();
+    await DB.addHistory({id:Utils.uuid(),heading:heading,createdAt:state.lastGeneratedAt,codeCount:codes.length,pageCount:pc,status:'generated',batchId:null});
+  }catch(err){
+    if(err&&err.message==='cancelled'){backToEditing()}
+    else{console.error(err);Utils.toast('Generation failed: '+(err.message||err),'error')}
+  }finally{
+    state.busy=false;els.generate.disabled=false;setProgress(null);
+  }
+}
+/* ---- on-screen tag preview (mirrors the PDF) ---- */
+function renderPreview(){
+  if(!state.qrs)return;
+  els.grid.innerHTML='';els.pager.innerHTML='';
+  var st=Settings.get();
+  var total=state.qrs.length;
+  var start=state.previewPage*PREVIEW_PAGE_SIZE;
+  var end=Math.min(start+PREVIEW_PAGE_SIZE,total);
+  var frag=document.createDocumentFragment();
+  for(var i=start;i<end;i++){
+    (function(idx){
+      var item=(state.items&&state.items.length===total)?state.items[idx]:null;
+      var rows=PDFGenerator.tagRowsFor(item,state.codes[idx],st.pdf);
+
+      var card=document.createElement('div');
+      card.className='tag-card';
+      card.title='Click to download PNG · #'+(idx+1);
+
+      var qrWrap=document.createElement('div');qrWrap.className='tag-qr';
+      var canvas=document.createElement('canvas');
+      QRCodeEncoder.drawToCanvas(state.qrs[idx],canvas,256,4);
+      qrWrap.appendChild(canvas);
+      card.appendChild(qrWrap);
+
+      var info=document.createElement('div');info.className='tag-info';
+      rows.forEach(function(r){
+        var line=document.createElement('div');line.className='tag-line';
+        if(r.label){
+          var lab=document.createElement('span');lab.className='tag-label';lab.textContent=r.label;
+          line.appendChild(lab);
+        }
+        var val=document.createElement('span');
+        val.className='tag-value'+(r.primary?' primary':'');
+        val.textContent=r.value;
+        line.appendChild(val);
+        info.appendChild(line);
+      });
+      card.appendChild(info);
+
+      card.addEventListener('click',function(){downloadSingle(idx)});
+      frag.appendChild(card);
+    })(i);
+  }
+  els.grid.appendChild(frag);
+  if(total>PREVIEW_PAGE_SIZE){
+    var tpages=Math.ceil(total/PREVIEW_PAGE_SIZE);
+    var prev=document.createElement('button');prev.className='btn btn-ghost btn-sm';prev.textContent='← Previous';prev.disabled=state.previewPage===0;
+    prev.addEventListener('click',function(){state.previewPage--;renderPreview()});
+    var lab=document.createElement('span');lab.className='muted';lab.textContent='Page '+(state.previewPage+1)+' of '+tpages+' · '+total+' QR tags';
+    var next=document.createElement('button');next.className='btn btn-ghost btn-sm';next.textContent='Next →';next.disabled=state.previewPage>=tpages-1;
+    next.addEventListener('click',function(){state.previewPage++;renderPreview()});
+    els.pager.appendChild(prev);els.pager.appendChild(lab);els.pager.appendChild(next);
+  }
+}
+function downloadSingle(idx){
+  var st=Settings.get();var code=state.codes[idx];
+  QRCodeEncoder.toPngBlob(code,st.pdf.ecc,1024).then(function(b){Utils.downloadBlob(b,Utils.sanitizeFilename(code,'qr')+'.png')}).catch(function(e){Utils.toast('Could not export PNG: '+e.message,'error')});
+}
+function downloadPdf(){
+  if(!state.pdfBlob){Utils.toast('Generate the QR codes first.','warn');return}
+  var name=Utils.sanitizeFilename(state.heading,'batch')+'_QR_Tags.pdf';
+  Utils.downloadBlob(state.pdfBlob,name);
+  Utils.toast('PDF download started.','success');
+}
+function previewPdf(){
+  if(!state.pdfBlob){Utils.toast('Generate the QR codes first.','warn');return}
+  var url=URL.createObjectURL(state.pdfBlob);
+  var w=null;try{w=window.open(url,'_blank')}catch(e){w=null}
+  if(!w){Utils.toast('Preview blocked by the browser — downloading instead.','warn');downloadPdf()}
+  setTimeout(function(){URL.revokeObjectURL(url)},60000);
+}
+async function saveBatch(){
+  if(!state.qrs||!state.pdfBlob){Utils.toast('Nothing to save yet.','warn');return}
+  if(state.saved){Utils.toast('This batch is already saved.','warn');return}
+  els.save.disabled=true;els.save.textContent='Saving…';
+  try{
+    var st=Settings.get();
+    var bid=Utils.uuid();var now=Utils.nowISO();var heading=state.heading;
+    var dup=0;var seen={};
+    state.codes.forEach(function(c){var k=st.caseInsensitiveDuplicates?c.toLowerCase():c;if(seen[k])dup++;seen[k]=true});
+    var batch={
+      id:bid,heading:heading,headingLower:heading.toLowerCase(),
+      createdAt:state.lastGeneratedAt||now,updatedAt:now,
+      codeCount:state.codes.length,codes:state.codes.slice(),
+      items:state.items||null,
+      duplicateCount:dup,pageCount:state.pageCount,
+      pdfBlob:state.pdfBlob,pdfCodeCount:state.codes.length,pdfOutdated:false,
+      settingsSnapshot:JSON.parse(JSON.stringify(st.pdf))
+    };
+    var recs=state.codes.map(function(c,i){return{id:Utils.uuid(),batchId:bid,code:c,serialNumber:i+1,createdAt:now}});
+    await DB.saveBatch(batch,recs);
+    state.saved=true;state.savedBatchId=bid;
+    els.save.textContent='Saved ✓';
+    els.saveStatus.textContent='Saved to library on '+Utils.formatDateTime(now)+'.';
+    var hist=await DB.getHistory();
+    var entry=hist.filter(function(h){return h.heading===heading&&!h.batchId})[0];
+    if(entry){entry.batchId=bid;entry.status='saved';await DB.addHistory(entry)}
+    else{await DB.addHistory({id:Utils.uuid(),heading:heading,createdAt:now,codeCount:state.codes.length,pageCount:state.pageCount,status:'saved',batchId:bid})}
+    Utils.toast('Batch saved to library.','success');
+    if(global.App&&App.refreshDashboard)App.refreshDashboard();
+  }catch(err){
+    console.error(err);els.save.disabled=false;els.save.textContent='Save Batch';
+    Utils.toast('Save failed: '+(err.message||err),'error');
+  }
+}
+function resetAll(silent){
+  state.entries=[];state.stats=null;state.codes=[];state.qrs=null;state.pdfBlob=null;
+  state.saved=false;state.savedBatchId=null;state.previewPage=0;state.heading='';
+  state.importedItems=null;state.items=null;
+  els.heading.value='';els.codes.value='';els.grid.innerHTML='';els.pager.innerHTML='';
+  els.reviewCard.classList.add('hidden');els.resultCard.classList.add('hidden');els.inputCard.classList.remove('hidden');
+  els.saveStatus.textContent='';els.save.disabled=false;els.save.textContent='Save Batch';
+  if(els.importInfo)els.importInfo.textContent='';
+  setProgress(null);refreshStats();
+  if(!silent)Utils.toast('Ready for a new batch.');
+}
+async function handleImport(ev){
+  var file=ev.target.files&&ev.target.files[0];
+  if(!file)return;
+  ev.target.value='';
+  try{
+    Utils.toast('Reading '+file.name+'…');
+    var result=await XlsxImport.importFile(file);
+    if(!result.items.length){Utils.toast('No data rows found in the file.','warn');return}
+    state.importedItems=result.items;
+    els.codes.value=result.items.map(function(it){return it.code}).join('\n');
+    refreshStats();
+    var info='Imported '+result.items.length+' pallet record'+(result.items.length>1?'s':'')+'.';
+    if(result.header){var cols=result.header.filter(function(h){return String(h).trim()!==''});if(cols.length)info+=' Columns: '+cols.join(', ')+'.'}
+    info+=' Pallet details will print beside each QR.';
+    if(els.importInfo)els.importInfo.textContent=info;
+    Utils.toast('Imported '+result.items.length+' pallet records.','success');
+    showReview();
+  }catch(e){
+    console.error(e);Utils.toast('Import failed: '+(e.message||e),'error');
+  }
+}
+function init(){
+  cache();
+  els.codes.addEventListener('input',Utils.debounce(refreshStats,150));
+  els.heading.addEventListener('input',function(){state.heading=els.heading.value});
+  els.analyze.addEventListener('click',showReview);
+  els.clear.addEventListener('click',function(){els.codes.value='';refreshStats()});
+  els.sample.addEventListener('click',function(){
+    els.codes.value=['78RMB3P67DNW','EWA7PGDASN7E','M364EEL8TADE','M3A85AC8BYCP','W49TX77Q4XDC','RDMAM8BWYS75','KF9LLX3WL74K','D5HCPGD7GW9Y','D5HES6L7S4S6','9JAQDWR7YM3N','TCG8BMJWF8RE','TCQPYJHWYM3N'].join('\n');
+    refreshStats();Utils.toast('Sample codes inserted.','success');
+  });
+  els.importBtn.addEventListener('click',function(){els.importFile.click()});
+  els.importFile.addEventListener('change',handleImport);
+  els.removeDupes.addEventListener('click',function(){
+    var st=Settings.get();var seen={};
+    state.entries=state.entries.filter(function(e){var k=st.caseInsensitiveDuplicates?e.code.toLowerCase():e.code;if(seen[k])return false;seen[k]=true;return true});
+    state.stats=Utils.computeStats(state.entries,0,state.entries.length);
+    els.reviewBadge.textContent=state.stats.valid+' ready';
+    renderReview();
+  });
+  els.keepDupes.addEventListener('click',function(){renderReview()});
+  els.back.addEventListener('click',backToEditing);
+  els.generate.addEventListener('click',generate);
+  els.pdfDownload.addEventListener('click',downloadPdf);
+  els.pdfPreview.addEventListener('click',previewPdf);
+  els.save.addEventListener('click',saveBatch);
+  els.restart.addEventListener('click',function(){resetAll(false)});
+  refreshStats();
+}
+global.GeneratorView={init:init,resetAll:resetAll,state:state};
+})(window);
+
+/* ============ TAG DESIGN SETTINGS UI (auto-injected) ============ */
+(function(global){
+'use strict';
+var FIELD_DEFS=[{key:'palletId',label:'PALLET ID'},{key:'article',label:'ARTICLE'},{key:'market',label:'MARKET'},{key:'qty',label:'QTY'}];
+function normalize(pdf){
+  if(!Array.isArray(pdf.tagFields)||!pdf.tagFields.length){
+    pdf.tagFields=FIELD_DEFS.map(function(f){return {key:f.key,label:f.label,enabled:true}});
+  }
+  FIELD_DEFS.forEach(function(d){
+    if(!pdf.tagFields.some(function(f){return f.key===d.key}))pdf.tagFields.push({key:d.key,label:d.label,enabled:true});
+  });
+  return pdf;
+}
+function esc(s){return Utils.escapeHtml(s)}
+function buildCard(pdf){
+  normalize(pdf);
+  var card=document.createElement('div');
+  card.className='card settings-group';
+  card.id='tag-design-card';
+
+  var fieldsHtml='';
+  pdf.tagFields.forEach(function(f,i){
+    var def=FIELD_DEFS.filter(function(d){return d.key===f.key})[0]||{label:f.key};
+    fieldsHtml+='<div class="settings-row">'
+      +'<div class="label-col"><strong>'+esc(def.label)+'</strong><span>Data field: '+esc(f.key)+'</span></div>'
+      +'<div class="control-col" style="display:flex;gap:8px;align-items:center">'
+      +'<input type="text" data-set="tagFields.'+i+'.label" value="'+esc(f.label||def.label)+'" style="width:130px;text-transform:uppercase" maxlength="24">'
+      +'<label class="switch"><input type="checkbox" data-set="tagFields.'+i+'.enabled"'+(f.enabled!==false?' checked':'')+'><span></span></label>'
+      +'</div></div>';
+  });
+
+  card.innerHTML='<h2>QR Tag Design</h2>'
+    +'<p class="hint" style="margin:-6px 0 14px">Horizontal white tag with rounded corners: large QR on the left, bold uppercase identification on the right. Applies to the PDF and the on-screen preview.</p>'
+    +'<div class="settings-row"><div class="label-col"><strong>Uppercase identification</strong><span>Print values in capital letters.</span></div><div class="control-col"><label class="switch"><input type="checkbox" data-set="tagUppercase"'+(pdf.tagUppercase!==false?' checked':'')+'><span></span></label></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Show field labels</strong><span>Print the small caption above each value.</span></div><div class="control-col"><label class="switch"><input type="checkbox" data-set="tagShowLabels"'+(pdf.tagShowLabels!==false?' checked':'')+'><span></span></label></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Card outline</strong><span>Thin border around each rounded tag.</span></div><div class="control-col"><label class="switch"><input type="checkbox" data-set="tagBorder"'+(pdf.tagBorder!==false?' checked':'')+'><span></span></label></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Fallback label</strong><span>Caption used when no pallet data is imported.</span></div><div class="control-col"><input type="text" data-set="tagPrimaryLabel" value="'+esc(pdf.tagPrimaryLabel||'CODE')+'" maxlength="18" style="width:130px;text-transform:uppercase"></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Card margin</strong><span>Gap between tag and cell edge (mm).</span></div><div class="control-col"><input type="number" data-set="tagMarginMM" min="0" max="6" step="0.5" value="'+(pdf.tagMarginMM==null?1.5:pdf.tagMarginMM)+'"></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Inner padding</strong><span>Space inside the tag (mm).</span></div><div class="control-col"><input type="number" data-set="tagPaddingMM" min="0" max="10" step="0.5" value="'+(pdf.tagPaddingMM==null?3:pdf.tagPaddingMM)+'"></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Corner radius</strong><span>Rounded corner size (mm).</span></div><div class="control-col"><input type="number" data-set="tagRadiusMM" min="0" max="10" step="0.5" value="'+(pdf.tagRadiusMM==null?2.5:pdf.tagRadiusMM)+'"></div></div>'
+    +fieldsHtml;
+
+  card.addEventListener('change',function(ev){
+    var el=ev.target;var key=el.getAttribute('data-set');if(!key)return;
+    var pdf=Settings.get().pdf;
+    var patch={};
+    if(key.indexOf('tagFields.')===0){
+      var parts=key.split('.');var idx=parseInt(parts[1],10);var prop=parts[2];
+      var arr=pdf.tagFields.map(function(f){return {key:f.key,label:f.label,enabled:f.enabled}});
+      if(!arr[idx])return;
+      if(prop==='enabled'){arr[idx].enabled=!!el.checked}
+      else{var v=String(el.value||'').trim().toUpperCase();if(!v)v=arr[idx].label;arr[idx].label=v;el.value=v}
+      patch={tagFields:arr};
+    }else if(el.type==='checkbox'){
+      patch[key]=!!el.checked;
+    }else if(el.type==='number'){
+      var num=parseFloat(el.value);if(!isFinite(num))num=0;patch[key]=num;
+    }else{
+      var s=String(el.value||'').trim().toUpperCase();if(!s)s='CODE';
+      patch[key]=s;el.value=s;
+    }
+    Settings.update({pdf:patch});
+  });
+  return card;
+}
+function inject(){
+  var host=document.getElementById('settings-content');
+  if(!host)return;
+  if(host.querySelector('#tag-design-card'))return;
+  host.appendChild(buildCard(Settings.get().pdf));
+}
+function boot(){
+  var host=document.getElementById('settings-content');
+  if(!host){setTimeout(boot,300);return}
+  inject();
+  var pending=null;
+  var mo=new MutationObserver(function(){
+    if(pending)return;
+    pending=setTimeout(function(){pending=null;inject()},30);
+  });
+  mo.observe(document.body,{childList:true,subtree:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+else boot();
+})(window);
+
+/* ============ APP (router / views / dashboard) ============ */
+(function(global){
+'use strict';
+var currentView='dashboard';
+function setActive(view){
+  currentView=view;
+  Utils.$$('.nav-item').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-view')===view)});
+  Utils.$$('.bottom-nav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-view')===view)});
+  Utils.$$('.view').forEach(function(v){v.classList.toggle('active',v.id==='view-'+view)});
+  var sb=document.getElementById('sidebar');if(sb)sb.classList.remove('open');
+  if(view==='dashboard')renderDashboard();
+  if(view==='library')renderLibrary();
+  if(view==='history')renderHistory();
+  if(view==='settings')renderSettings();
+  if(view==='backup')renderBackup();
+  if(view==='generator'&&global.GeneratorView)GeneratorView.init();
+}
+function go(view){location.hash='#/'+view}
+function renderDashboard(){
+  var host=document.getElementById('dash-stats');if(!host)return;
+  DB.getStats().then(function(s){
+    host.innerHTML=''
+      +'<div class="stat"><div class="stat-label">Batches saved</div><div class="stat-value">'+s.batches+'</div></div>'
+      +'<div class="stat"><div class="stat-label">QR codes generated</div><div class="stat-value">'+s.generatedQr+'</div></div>'
+      +'<div class="stat"><div class="stat-label">Codes in library</div><div class="stat-value">'+s.savedQr+'</div></div>'
+      +'<div class="stat"><div class="stat-label">Last activity</div><div class="stat-value small">'+(s.latest?Utils.formatDateTime(s.latest):'—')+'</div></div>';
+  });
+  var recent=document.getElementById('dash-recent');if(!recent)return;
+  DB.getAllBatches().then(function(list){
+    if(!list.length){recent.innerHTML='<div class="empty-state"><h3>No batches yet</h3><p>Create your first batch in the Bulk Generator.</p></div>';return}
+    var html='<div class="batch-list">';
+    list.slice(0,6).forEach(function(b){
+      html+='<div class="batch-row" data-batch="'+b.id+'">'
+        +'<div class="batch-avatar">'+(b.codeCount||0)+'</div>'
+        +'<div class="batch-main"><div class="batch-title">'+Utils.escapeHtml(b.heading)+'</div>'
+        +'<div class="batch-meta">'+Utils.formatDateTime(b.createdAt)+' · '+(b.pageCount||1)+' page(s)</div></div>'
+        +'<div class="batch-actions"><button class="btn btn-ghost btn-sm" data-batch="'+b.id+'">Open</button></div>'
+        +'</div>';
+    });
+    html+='</div>';
+    recent.innerHTML=html;
+  });
+  updateStorageMeter();
+}
+function updateStorageMeter(){
+  var host=document.getElementById('sidebar-storage');if(!host)return;
+  DB.estimateUsage().then(function(e){
+    if(!e.supported||!e.quota){host.innerHTML='';return}
+    var pct=Math.min(100,Math.round(e.usage/e.quota*100));
+    host.innerHTML='<div class="bar"><div style="width:'+pct+'%"></div></div>'
+      +'<p class="muted tiny">'+Utils.formatBytes(e.usage)+' of '+Utils.formatBytes(e.quota)+' used</p>';
+  });
+}
+function renderLibrary(){
+  var host=document.getElementById('lib-list');if(!host)return;
+  var q=(document.getElementById('lib-search').value||'').toLowerCase();
+  var sort=document.getElementById('lib-sort').value;
+  DB.getAllBatches().then(function(list){
+    var f=list.filter(function(b){return !q||(b.heading||'').toLowerCase().indexOf(q)>=0});
+    if(sort==='oldest')f.sort(function(a,b){return (a.createdAt||'').localeCompare(b.createdAt||'')});
+    else if(sort==='count-desc')f.sort(function(a,b){return (b.codeCount||0)-(a.codeCount||0)});
+    else if(sort==='count-asc')f.sort(function(a,b){return (a.codeCount||0)-(b.codeCount||0)});
+    else if(sort==='alpha')f.sort(function(a,b){return (a.heading||'').localeCompare(b.heading||'')});
+    if(!f.length){host.innerHTML='<div class="empty-state"><h3>Nothing here</h3><p>No batches match your filter.</p></div>';return}
+    var html='<div class="batch-list">';
+    f.forEach(function(b){
+      html+='<div class="batch-row" data-batch="'+b.id+'">'
+        +'<div class="batch-avatar">'+(b.codeCount||0)+'</div>'
+        +'<div class="batch-main"><div class="batch-title">'+Utils.escapeHtml(b.heading)+'</div>'
+        +'<div class="batch-meta">'+Utils.formatDateTime(b.createdAt)+' · '+(b.pageCount||1)+' page(s)</div></div>'
+        +'<div class="batch-actions">'
+        +'<button class="btn btn-sm" data-batch="'+b.id+'">Open</button>'
+        +'<button class="btn btn-ghost btn-sm" data-batch-pdf="'+b.id+'">PDF</button>'
+        +'<button class="btn btn-danger btn-sm" data-batch-del="'+b.id+'">Delete</button>'
+        +'</div></div>';
+    });
+    html+='</div>';
+    host.innerHTML=html;
+  });
+}
+function renderHistory(){
+  var host=document.getElementById('history-list');if(!host)return;
+  DB.getHistory().then(function(list){
+    if(!list.length){host.innerHTML='<div class="empty-state"><h3>No history</h3><p>Generation events will appear here.</p></div>';return}
+    var html='<div class="table-wrap"><table class="data"><thead><tr><th>When</th><th>Batch</th><th>Codes</th><th>Status</th></tr></thead><tbody>';
+    list.forEach(function(h){
+      html+='<tr><td>'+Utils.formatDateTime(h.createdAt)+'</td><td>'+Utils.escapeHtml(h.heading||'—')+'</td><td>'+h.codeCount+'</td>'
+        +'<td><span class="badge '+(h.status==='saved'?'good':'grey')+'">'+h.status+'</span></td></tr>';
+    });
+    html+='</tbody></table></div>';
+    host.innerHTML=html;
+  });
+}
+function renderSettings(){
+  var host=document.getElementById('settings-content');if(!host)return;
+  var s=Settings.get();var p=s.pdf;
+  var html='';
+  html+='<div class="card settings-group"><h2>PDF Layout</h2>'
+    +'<div class="settings-row"><div class="label-col"><strong>Columns</strong><span>Tags per row.</span></div><div class="control-col"><input type="number" id="set-cols" min="1" max="8" value="'+p.columns+'"></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Rows</strong><span>Tags per column.</span></div><div class="control-col"><input type="number" id="set-rows" min="1" max="10" value="'+p.rows+'"></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>QR size cap (mm)</strong><span>Maximum QR size inside each tag.</span></div><div class="control-col"><input type="number" id="set-qr" min="12" max="120" value="'+p.qrSizeMM+'"></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Error correction</strong><span>Higher = more damage tolerant.</span></div><div class="control-col"><select id="set-ecc"><option value="L">L</option><option value="M">M</option><option value="Q">Q</option><option value="H">H</option></select></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Batch heading on page</strong><span>Print the batch title at the top.</span></div><div class="control-col"><label class="switch"><input type="checkbox" id="set-heading"'+(p.showHeading?' checked':'')+'><span></span></label></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Footer</strong><span>Batch name and date at the bottom.</span></div><div class="control-col"><label class="switch"><input type="checkbox" id="set-footer"'+(p.showFooter?' checked':'')+'><span></span></label></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Page numbers</strong><span>Print page X / Y.</span></div><div class="control-col"><label class="switch"><input type="checkbox" id="set-pagenum"'+(p.showPageNumber?' checked':'')+'><span></span></label></div></div>'
+    +'</div>';
+  html+='<div class="card settings-group"><h2>Duplicates &amp; Defaults</h2>'
+    +'<div class="settings-row"><div class="label-col"><strong>Duplicate handling</strong><span>What to do when the same code appears twice.</span></div><div class="control-col"><select id="set-dup"><option value="warn">Warn me</option><option value="remove">Remove automatically</option><option value="allow">Allow silently</option></select></div></div>'
+    +'<div class="settings-row"><div class="label-col"><strong>Case-insensitive duplicates</strong><span>Treat ABC and abc as the same code.</span></div><div class="control-col"><label class="switch"><input type="checkbox" id="set-ci"'+(s.caseInsensitiveDuplicates?' checked':'')+'><span></span></label></div></div>'
+    +'</div>';
+  host.innerHTML=html;
+  var eccSel=document.getElementById('set-ecc');if(eccSel)eccSel.value=p.ecc;
+  var dupSel=document.getElementById('set-dup');if(dupSel)dupSel.value=s.duplicateMode;
+  var bind=function(id,key,type){
+    var el=document.getElementById(id);if(!el)return;
+    el.addEventListener('change',function(){
+      var v=type==='bool'?el.checked:(type==='num'?parseFloat(el.value):el.value);
+      var patch={};if(key.indexOf('pdf.')===0)patch={pdf:{}};else patch={};
+      if(key.indexOf('pdf.')===0){patch.pdf[key.slice(4)]=v}else{patch[key]=v}
+      Settings.update(patch).then(function(){Utils.toast('Settings saved.','success')});
+    });
+  };
+  bind('set-cols','pdf.columns','num');bind('set-rows','pdf.rows','num');bind('set-qr','pdf.qrSizeMM','num');
+  bind('set-ecc','pdf.ecc','str');bind('set-heading','pdf.showHeading','bool');
+  bind('set-footer','pdf.showFooter','bool');bind('set-pagenum','pdf.showPageNumber','bool');
+  bind('set-dup','duplicateMode','str');bind('set-ci','caseInsensitiveDuplicates','bool');
+  if(typeof global.TagSettingsInject==='function')global.TagSettingsInject();
+}
+function renderBackup(){
+  var host=document.getElementById('backup-content');if(!host)return;
+  host.innerHTML='<div class="card"><h2>Export</h2><p class="muted tiny" style="margin:6px 0 14px">Download every batch, QR record and setting as a JSON file.</p><button class="btn btn-primary" id="bk-export">Export JSON Backup</button></div>'
+    +'<div class="card"><h2>Restore</h2><p class="muted tiny" style="margin:6px 0 14px">Load a backup file. Existing batches with the same ID are replaced.</p><input type="file" id="bk-file" accept=".json" style="display:none"><button class="btn" id="bk-import">Import Backup File</button></div>';
+  document.getElementById('bk-export').addEventListener('click',function(){
+    DB.dumpAll().then(function(dump){
+      Utils.downloadText(JSON.stringify(dump,null,2),'qr-manager-backup-'+new Date().toISOString().slice(0,10)+'.json','application/json');
+      Settings.markBackupDone();Utils.toast('Backup downloaded.','success');
+    });
+  });
+  document.getElementById('bk-import').addEventListener('click',function(){document.getElementById('bk-file').click()});
+  document.getElementById('bk-file').addEventListener('change',function(ev){
+    var f=ev.target.files&&ev.target.files[0];if(!f)return;ev.target.value='';
+    f.text().then(function(t){
+      var data=JSON.parse(t);
+      var jobs=[];
+      (data.batches||[]).forEach(function(b){jobs.push(DB.put('batches',b))});
+      (data.qrRecords||[]).forEach(function(r){jobs.push(DB.put('qrRecords',r))});
+      (data.history||[]).forEach(function(h){jobs.push(DB.put('history',h))});
+      return Promise.all(jobs);
+    }).then(function(){Utils.toast('Backup restored.','success');renderDashboard()}).catch(function(e){Utils.toast('Restore failed: '+e.message,'error')});
+  });
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('[data-go]');
+  if(a){e.preventDefault();go(a.getAttribute('data-go'));return}
+  var nav=e.target.closest&&e.target.closest('[data-view]');
+  if(nav&&nav.classList.contains('nav-item')){e.preventDefault();go(nav.getAttribute('data-view'));return}
+  var del=e.target.closest&&e.target.closest('[data-batch-del]');
+  if(del){
+    var id=del.getAttribute('data-batch-del');
+    Utils.confirmDialog({title:'Delete batch',message:'This permanently removes the batch and its QR records from this device.',confirmText:'Delete',danger:true}).then(function(ok){
+      if(!ok)return;DB.deleteBatch(id).then(function(){Utils.toast('Batch deleted.','success');renderLibrary()});
+    });
+    return;
+  }
+  var pdfBtn=e.target.closest&&e.target.closest('[data-batch-pdf]');
+  if(pdfBtn){
+    var bid=pdfBtn.getAttribute('data-batch-pdf');
+    DB.getBatch(bid).then(function(b){if(b&&b.pdfBlob)Utils.downloadBlob(b.pdfBlob,Utils.sanitizeFilename(b.heading,'batch')+'_QR_Tags.pdf');else Utils.toast('No PDF stored for this batch.','warn')});
+    return;
+  }
+  var row=e.target.closest&&e.target.closest('[data-batch]');
+  if(row){
+    var bid2=row.getAttribute('data-batch');
+    DB.getBatch(bid2).then(function(b){
+      if(!b)return;
+      var host=document.getElementById('batch-content');
+      var html='<header class="view-header"><div><h1>'+Utils.escapeHtml(b.heading)+'</h1><p class="muted">'+Utils.formatDateTime(b.createdAt)+' · '+b.codeCount+' codes</p></div>'
+        +'<button class="btn" data-batch-pdf="'+b.id+'">Download PDF</button></header>';
+      html+='<div class="card"><div class="qr-grid">';
+      b.codes.slice(0,48).forEach(function(c,i){
+        html+='<div class="tag-card"><div class="tag-info"><div class="tag-line"><span class="tag-label">CODE</span><span class="tag-value primary">'+Utils.escapeHtml(c)+'</span></div></div></div>';
+      });
+      html+='</div></div>';
+      host.innerHTML=html;
+      go('batch');
+      var sec=document.getElementById('view-batch');
+      Utils.$$('.view').forEach(function(v){v.classList.remove('active')});
+      sec.classList.add('active');
+    });
+    return;
+  }
+},false);
+document.getElementById('menu-btn')&&document.getElementById('menu-btn').addEventListener('click',function(){
+  document.getElementById('sidebar').classList.toggle('open');
+});
+document.getElementById('theme-btn').addEventListener('click',function(){
+  var html=document.documentElement;
+  var next=html.getAttribute('data-theme')==='dark'?'light':'dark';
+  html.setAttribute('data-theme',next);
+  try{localStorage.setItem('qr-theme',next)}catch(e){}
+});
+document.getElementById('lib-search')&&document.getElementById('lib-search').addEventListener('input',Utils.debounce(renderLibrary,180));
+document.getElementById('lib-sort')&&document.getElementById('lib-sort').addEventListener('change',renderLibrary);
+document.getElementById('history-clear')&&document.getElementById('history-clear').addEventListener('click',function(){
+  Utils.confirmDialog({title:'Clear history',message:'This removes every recorded generation event.',confirmText:'Clear',danger:true}).then(function(ok){
+    if(!ok)return;DB.clearStore('history').then(function(){Utils.toast('History cleared.','success');renderHistory()});
+  });
+});
+function route(){
+  var h=(location.hash||'').replace(/^#\/?/,'');
+  var view=h.split('?')[0]||'dashboard';
+  if(!document.getElementById('view-'+view))view='dashboard';
+  setActive(view);
+}
+window.addEventListener('hashchange',route);
+global.App={go:go,refreshDashboard:renderDashboard,setActive:setActive};
+window.addEventListener('load',function(){
+  try{var t=localStorage.getItem('qr-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
+  DB.init().then(function(){
+    return Settings.load();
+  }).then(function(){
+    if(global.GeneratorView)GeneratorView.init();
+    route();
+    updateStorageMeter();
+  });
+});
+})(window);
+</script>
+</body>
+</html>
