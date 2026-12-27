@@ -218,6 +218,12 @@ input[type="text"]{font-size:16px}
 }
 @media (min-width:781px){.bottom-nav{display:none}}
 @media (max-width:380px){.stat-grid{grid-template-columns:1fr}.qr-grid{grid-template-columns:1fr}}
+.size-row{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:.85rem}.size-row select{width:auto}.size-row input{vertical-align:middle}
+.page-grid{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.page-svg{display:block;width:100%;max-width:794px;height:auto;margin:0 auto;border:1px solid var(--border-strong);text-rendering:geometricPrecision}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}.btn svg.i{width:17px;height:17px}.btn-sm svg.i{width:15px;height:15px}
+.search-wrap svg.search-icon{fill:none;stroke:var(--text-faint)}
+@media (min-width:781px){.icon-btn.mobile-only{display:none}}
 </style>
 </head>
 <body>
@@ -261,7 +267,7 @@ input[type="text"]{font-size:16px}
       <section class="view" id="view-dashboard">
         <header class="view-header">
           <div><h1>Dashboard</h1><p class="muted">Overview of everything stored in this browser.</p></div>
-          <button class="btn btn-primary" data-go="generator"><span class="plus">+</span> Create New Batch</button>
+          <button class="btn btn-primary" data-go="generator">Create New Batch</button>
         </header>
         <div class="stat-grid" id="dash-stats"></div>
         <div class="card">
@@ -272,7 +278,7 @@ input[type="text"]{font-size:16px}
 
       <section class="view" id="view-generator">
         <header class="view-header">
-          <div><h1>Bulk QR Generator</h1><p class="muted">Paste warehouse codes, or import an Excel/CSV sheet with pallet details.</p></div>
+          <div><h1>Bulk QR Generator</h1><p class="muted">Type codes yourself, or import any Excel/CSV file.</p></div>
         </header>
         <input type="file" id="gen-import-file" accept=".xlsx,.xlsm,.csv,.txt" style="display:none">
         <div class="card" id="gen-input-card">
@@ -284,14 +290,13 @@ input[type="text"]{font-size:16px}
           <div class="field">
             <label for="gen-codes">Warehouse Codes</label>
             <textarea id="gen-codes" rows="10" spellcheck="false" autocomplete="off" placeholder="78RMB3P67DNW&#10;EWA7PGDASN7E&#10;M364EEL8TADE&#10;M3A85AC8BYCP"></textarea>
-            <p class="hint">One code per line. When you import an Excel file, the Pallet ID column becomes the code and Article/Market/Qty are printed beside each QR.</p>
+            <p class="hint">Type or paste one code per line, or import any Excel/CSV file: the first column becomes the QR code and your headings print on the tag.</p>
           </div>
           <div class="stats-row" id="gen-stats"></div>
           <div class="btn-row">
-            <button class="btn btn-primary" id="gen-analyze">Review Codes</button>
-            <button class="btn" id="gen-import">📥 Import Excel / CSV</button>
+            <button class="btn" id="gen-analyze">Review Codes</button>
+            <button class="btn btn-primary" id="gen-import">Import Excel / CSV</button>
             <button class="btn btn-ghost" id="gen-clear">Clear Input</button>
-            <button class="btn btn-ghost" id="gen-paste-sample">Insert Sample</button>
           </div>
           <p class="hint" id="gen-import-info"></p>
         </div>
@@ -315,11 +320,16 @@ input[type="text"]{font-size:16px}
             <div class="progress"><div class="progress-fill" id="gen-progress-fill"></div></div>
             <p class="muted tiny" id="gen-progress-text">Preparing…</p>
           </div>
-          <div class="qr-grid" id="gen-qr-grid"></div>
+          <div class="size-row">
+            <label>QR and text size (mm) <input type="range" id="gen-size" min="20" max="48" step="1"> <strong id="gen-size-val"></strong></label>
+            <label>Tags per row <select id="gen-cols"><option>1</option><option>2</option><option>3</option></select></label>
+          </div>
+          <div class="page-grid" id="gen-qr-grid"></div>
           <div class="pager" id="gen-pager"></div>
           <div class="btn-row">
             <button class="btn btn-primary" id="gen-pdf-download">Download PDF</button>
             <button class="btn" id="gen-pdf-preview">Preview PDF</button>
+            <button class="btn" id="gen-rename">Edit Heading</button>
             <button class="btn" id="gen-save">Save Batch</button>
             <button class="btn btn-ghost" id="gen-restart">Start New Batch</button>
           </div>
@@ -330,7 +340,7 @@ input[type="text"]{font-size:16px}
       <section class="view" id="view-library">
         <header class="view-header">
           <div><h1>QR Library</h1><p class="muted">Every saved batch, permanently stored on this device.</p></div>
-          <button class="btn btn-primary" data-go="generator"><span class="plus">+</span> New Batch</button>
+          <button class="btn btn-primary" data-go="generator">New Batch</button>
         </header>
         <div class="toolbar">
           <input type="search" id="lib-search" placeholder="Filter by heading…" autocomplete="off">
@@ -510,7 +520,7 @@ CS.prototype.stroke=function(){this.parts.push('S');return this};
 CS.prototype.fill=function(){this.parts.push('f');return this};
 CS.prototype.roundRect=function(x,y,w,h,r){var k=0.552284749831*r;this.parts.push([n(x+r)+' '+n(y)+' m',n(x+w-r)+' '+n(y)+' l',n(x+w-r+k)+' '+n(y)+' '+n(x+w)+' '+n(y+r-k)+' '+n(x+w)+' '+n(y+r)+' c',n(x+w)+' '+n(y+h-r)+' l',n(x+w)+' '+n(y+h-r+k)+' '+n(x+w-r+k)+' '+n(y+h)+' '+n(x+w-r)+' '+n(y+h)+' c',n(x+r)+' '+n(y+h)+' l',n(x+r-k)+' '+n(y+h)+' '+n(x)+' '+n(y+h-r+k)+' '+n(x)+' '+n(y+h-r)+' c',n(x)+' '+n(y+r)+' l',n(x)+' '+n(y+r-k)+' '+n(x+r-k)+' '+n(y)+' '+n(x+r)+' '+n(y)+' c','h'].join('\n'));return this};
 CS.prototype.toString=function(){return this.parts.join('\n')};
-function drawQrVector(cs,qr,xPt,yPt,sizePt){var nm=qr.size;var quiet=4;var tot=nm+quiet*2;var mod=sizePt/tot;var ops=[];for(var y=0;y<nm;y++){var x=0;while(x<nm){if(!qr.modules[y][x]){x++;continue}var x2=x;while(x2+1<nm&&qr.modules[y][x2+1])x2++;var rx=xPt+(quiet+x)*mod;var ry=yPt+(nm-1-y+quiet)*mod;var rw=(x2-x+1)*mod;ops.push(n(rx)+' '+n(ry)+' '+n(rw+0.02)+' '+n(mod+0.02)+' re');x=x2+1}}if(ops.length){cs.fillColor(0,0,0);cs.raw(ops.join('\n'));cs.fill()}}
+function drawQrVector(cs,qr,xPt,yPt,sizePt){var nm=qr.size;var quiet=0;var tot=nm+quiet*2;var mod=sizePt/tot;var ops=[];for(var y=0;y<nm;y++){var x=0;while(x<nm){if(!qr.modules[y][x]){x++;continue}var x2=x;while(x2+1<nm&&qr.modules[y][x2+1])x2++;var rx=xPt+(quiet+x)*mod;var ry=yPt+(nm-1-y+quiet)*mod;var rw=(x2-x+1)*mod;ops.push(n(rx)+' '+n(ry)+' '+n(rw+0.02)+' '+n(mod+0.02)+' re');x=x2+1}}if(ops.length){cs.fillColor(0,0,0);cs.raw(ops.join('\n'));cs.fill()}}
 function assemble(streams,pw,ph){var objs=[];function add(b){objs.push(b);return objs.length}
   var catId=add('');var pagesId=add('');
   var f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
@@ -525,19 +535,19 @@ function assemble(streams,pw,ph){var objs=[];function add(b){objs.push(b);return
   for(var x=1;x<=objs.length;x++)out+=('0000000000'+offs[x]).slice(-10)+' 00000 n \n';
   out+='trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xs+'\n%%EOF\n';
   return new Blob([out],{type:'application/pdf'})}
-function validateLayout(s){var cols=Math.max(1,Math.min(8,parseInt(s.columns,10)||3));var rows=Math.max(1,Math.min(10,parseInt(s.rows,10)||4));var pw=210,ph=297,mx=12,gt=22,mb=14;var cw=(pw-mx*2)/cols;var rh=(ph-gt-mb)/rows;var maxQr=Math.min(cw-6,rh-12);var qrSize=parseFloat(s.qrSizeMM)||48;if(!isFinite(qrSize)||qrSize<=0)qrSize=48;if(qrSize>maxQr)qrSize=maxQr;if(qrSize<12)qrSize=12;return{cols:cols,rows:rows,colW:cw,rowH:rh,qrSize:qrSize,maxQr:maxQr}}
+function validateLayout(s){var cols=Math.max(1,Math.min(8,parseInt(s.columns,10)||3));var rows=Math.max(1,Math.min(10,parseInt(s.rows,10)||4));var pw=210,ph=297,mx=12,gt=22,mb=14;var cw=(pw-mx*2)/cols;var rh=(ph-gt-mb)/rows;var maxQr=Math.min(cw-6,rh-12);var qrSize=parseFloat(s.qrSizeMM)||38;if(qrSize>maxQr)qrSize=maxQr;if(qrSize<12)qrSize=12;return{cols:cols,rows:rows,colW:cw,rowH:rh,qrSize:qrSize,maxQr:maxQr}}
 function clamp(v,a,b){return v<a?a:(v>b?b:v)}
 function tagRowsFor(item,code,settings){
   settings=settings||{};
   var up=settings.tagUppercase!==false;
-  var cfg=Array.isArray(settings.tagFields)&&settings.tagFields.length?settings.tagFields:[
-    {key:'palletId',label:'PALLET ID',enabled:true},
-    {key:'article',label:'ARTICLE',enabled:true},
-    {key:'market',label:'MARKET',enabled:true},
-    {key:'qty',label:'QTY',enabled:true}
-  ];
+  var cfg=Array.isArray(settings.tagFields)&&settings.tagFields.length?settings.tagFields:[{key:'palletId',label:'QR CODE',enabled:true},{key:'article',label:'ARTICLE',enabled:true},{key:'market',label:'MARKET',enabled:true},{key:'qty',label:'QTY',enabled:true}];
   var rows=[];
-  if(item){
+  if(item&&item.fields){
+    item.fields.forEach(function(f){
+      if(!f.value)return;
+      rows.push({label:f.label.toUpperCase(),value:up?f.value.toUpperCase():f.value,primary:rows.length===0});
+    });
+  }else if(item){
     for(var i=0;i<cfg.length;i++){
       var f=cfg[i];if(f.enabled===false)continue;
       var v=item[f.key];if(v===undefined||v===null)continue;
@@ -551,137 +561,142 @@ function tagRowsFor(item,code,settings){
   if(settings.tagShowLabels===false){rows.forEach(function(r){r.label=''})}
   return rows;
 }
-function drawTag(cs,cellXmm,cellYmm,cellWmm,cellHmm,qr,item,code,settings){
-  settings=settings||{};
-  var margin=parseFloat(settings.tagMarginMM);if(!isFinite(margin))margin=1.5;margin=clamp(margin,0,8);
-  var radius=parseFloat(settings.tagRadiusMM);if(!isFinite(radius))radius=2.5;radius=clamp(radius,0,12);
-  var pad=parseFloat(settings.tagPaddingMM);if(!isFinite(pad))pad=3;pad=clamp(pad,0,12);
-
-  var cardX=cellXmm+margin,cardY=cellYmm+margin;
-  var cardW=cellWmm-margin*2,cardH=cellHmm-margin*2;
-  if(cardW<10||cardH<10)return;
-  radius=Math.min(radius,Math.min(cardW,cardH)/2);
-  pad=Math.min(pad,Math.min(cardW,cardH)/3);
-
-  cs.fillColor(1,1,1);
-  cs.roundRect(mm(cardX),mm(cardY),mm(cardW),mm(cardH),mm(radius));
-  cs.fill();
-  if(settings.tagBorder!==false){
-    cs.strokeColor(.80,.82,.86);
-    cs.lineWidth(0.7);
-    cs.roundRect(mm(cardX),mm(cardY),mm(cardW),mm(cardH),mm(radius));
-    cs.stroke();
+/* One layout (mm, top-left origin) drives both the screen preview and the PDF */
+var PAD=5,GAP=5,SPACE=3;
+function tagQr(st,cardW){return Math.min(parseFloat(st.qrSizeMM)||38,(cardW-PAD*2-GAP)*.52)}
+/* text is always fitted inside the QR height: first line starts at its top, last ends at its bottom */
+function textBlock(item,code,st,qs,tw){
+  var rows=tagRowsFor(item,code,st),inline=rows.length>4;
+  function wrap(str,size){
+    var out=[],line='';
+    str.split(/(\s+|-)/).forEach(function(part){
+      if(textWidth(line+part,'F2',size)<=tw){line+=part;return}
+      if(line.trim()){out.push(line.trim());line=''}
+      part=part.replace(/^\s+/,'');
+      for(var i=0;i<part.length;i++){
+        if(line&&textWidth(line+part[i],'F2',size)>tw){out.push(line);line=''}
+        line+=part[i];
+      }
+    });
+    if(line.trim())out.push(line.trim());
+    return out;
   }
-
-  var ix=cardX+pad,iy=cardY+pad;
-  var iw=cardW-pad*2,ih=cardH-pad*2;
-  if(iw<6||ih<6)return;
-
-  var qrCap=parseFloat(settings.qrSizeMM);if(!isFinite(qrCap)||qrCap<6)qrCap=48;
-  var qrSize=Math.min(ih,iw*0.50,qrCap);
-  if(qrSize<5)qrSize=Math.min(ih,iw*0.50);
-  var qx=ix;
-  var qy=iy+(ih-qrSize)/2;
-  drawQrVector(cs,qr,mm(qx),mm(qy),mm(qrSize));
-
-  var gap=2.5;
-  var tx=qx+qrSize+gap;
-  var tw=ix+iw-tx;
-  if(tw<7)return;
-  var maxW=mm(tw);
-
-  var rows=tagRowsFor(item,code,settings);
-  if(!rows.length)return;
-
-  function layout(scale){
-    var out=[],total=0;
-    for(var i=0;i<rows.length;i++){
-      var r=rows[i];
-      var vs=(r.primary?11.5:8.2)*scale;
-      var ls=(r.primary?6.4:6)*scale;
-      if(r.value){var vw=textWidth(r.value,'F2',vs);if(vw>maxW)vs=vs*(maxW/vw)}
-      if(r.label){var lw=textWidth(r.label,'F2',ls);if(lw>maxW)ls=ls*(maxW/lw)}
-      var h=(r.label?ls*1.20:0)+vs*1.20;
-      out.push({label:r.label,value:r.value,vs:vs,ls:ls,h:h});
-      total+=h;
+  function build(v){
+    var lines=[],t=0,end=0;
+    function add(str,size,color,group){
+      var w=textWidth(str,'F2',size);
+      if(w>tw)size*=Math.max(.75,tw/w);
+      wrap(str,size).forEach(function(l){end=t+size*.72;lines.push({s:l,size:size,base:end,color:color,group:group});t+=size*.98});
     }
-    return {lines:out,total:total};
+    rows.forEach(function(r,i){
+      if(i)t+=v*(inline?.25:.45);
+      if(inline){add((r.label?r.label+': ':'')+r.value,v,'value',i);return}
+      if(r.label)add(r.label,v*.66,'label',i);
+      add(r.value,r.primary?v*1.18:v,'value',i);
+    });
+    return {lines:lines,total:end};
   }
-
-  var innerHpt=mm(ih);
-  var scale=1,res=layout(scale),guard=0;
-  while(res.total>innerHpt&&scale>0.12&&guard<90){scale*=0.94;res=layout(scale);guard++}
-  if(res.total>innerHpt)return;
-
-  var topY=mm(iy+ih)-(innerHpt-res.total)/2;
-  for(var k=0;k<res.lines.length;k++){
-    var L=res.lines[k];
-    if(L.label){
-      cs.fillColor(.40,.44,.50);
-      cs.text('F2',L.ls,mm(tx),topY-L.ls*0.86,L.label);
-      topY-=L.ls*1.20;
+  var v=qs*.128,b=build(v),guard=0;
+  while(b.total>qs&&guard++<150){v*=.96;b=build(v)}
+  var gaps=rows.length-1,extra=gaps>0?Math.min((qs-b.total)/gaps,v*1.2):0;
+  b.lines.forEach(function(l){l.base+=l.group*extra});
+  b.total+=gaps*extra;
+  return b;
+}
+function fitLayout(st,items){
+  var lay=validateLayout(st),cardW=(186-SPACE*(lay.cols-1))/lay.cols;
+  var h=tagQr(st,cardW)+PAD*2;
+  lay.cardW=cardW;lay.cardH=h;
+  lay.rows=Math.max(1,Math.min(lay.rows,Math.floor((261+SPACE)/(h+SPACE))));
+  return lay;
+}
+function tagOps(ops,x,y,lay,qr,item,code,st){
+  var w=lay.cardW,h=lay.cardH,qs=tagQr(st,w),r=parseFloat(st.tagRadiusMM);
+  ops.push({t:'card',x:x,y:y,w:w,h:h,r:isFinite(r)?r:2.5,border:st.tagBorder!==false});
+  ops.push({t:'qr',x:x+PAD,y:y+(h-qs)/2,s:qs,qr:qr});
+  var tx=x+PAD+qs+GAP,b=textBlock(item,code,st,qs,w-PAD*2-GAP-qs),top=y+PAD+(qs-b.total)/2;
+  b.lines.forEach(function(l){ops.push({t:'text',x:tx,y:top+l.base,s:l.s,size:l.size,bold:true,color:l.color})});
+}
+var COLORS={label:[.42,.455,.5],value:[.043,.055,.075],title:[.06,.08,.12],foot:[.45,.49,.55]};
+function buildPages(codes,qrs,opts){
+  var st=opts.settings||{},heading=opts.heading||'',items=opts.items||null;
+  var lay=fitLayout(st,items),per=lay.cols*lay.rows;
+  
+  var total=Math.max(1,Math.ceil(codes.length/per)),pages=[];
+  var d=opts.generatedAt?new Date(opts.generatedAt):new Date();
+  var dstr=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  var useItems=items&&items.length===codes.length;
+  for(var p=0;p<total;p++){
+    var ops=[];
+    if(st.showHeading&&heading){
+      var hs=(p===0?16:9)/PT_PER_MM;
+      ops.push({t:'text',x:105-textWidth(heading,'F2',hs)/2,y:12,s:heading,size:hs,bold:true,color:'title'});
     }
-    if(L.value){
-      cs.fillColor(.04,.05,.08);
-      cs.text('F2',L.vs,mm(tx),topY-L.vs*0.86,L.value);
-      topY-=L.vs*1.20;
+    for(var i=0;i<per;i++){
+      var g=p*per+i;if(g>=codes.length)break;
+      if(!qrs[g])continue;
+      var x=12+(i%lay.cols)*(lay.cardW+SPACE),y=22+Math.floor(i/lay.cols)*(lay.cardH+SPACE);
+      tagOps(ops,x,y,lay,qrs[g],useItems?items[g]:null,codes[g],st);
+      ops.push({t:'hit',i:g,x:x,y:y,w:lay.cardW,h:lay.cardH});
     }
+    var fs=7/PT_PER_MM;
+    if(st.showFooter){
+      var date=st.showFooterDate!==false?dstr:'';
+      var ft=heading?heading+(date?'  ·  '+date:''):date;
+      if(ft&&textWidth(ft,'F1',fs)>70){while(ft.length&&textWidth(ft+'...','F1',fs)>70)ft=ft.slice(0,-1);ft+='...'}
+      if(ft)ops.push({t:'text',x:12,y:289,s:ft,size:fs,color:'foot'});
+    }
+    if(st.showPageNumber){
+      var pn='Page '+(p+1)+' / '+total;
+      ops.push({t:'text',x:198-textWidth(pn,'F1',fs),y:289,s:pn,size:fs,color:'foot'});
+    }
+    /* developer credit: always printed, whatever the footer settings */
+    var by='Developed by Aoun Ahmed',bs=8/PT_PER_MM;
+    ops.push({t:'text',x:105-textWidth(by,'F2',bs)/2,y:289,s:by,size:bs,bold:true,color:'title'});
+    pages.push(ops);
   }
+  return pages;
 }
 function generate(codes,qrs,opts){
-  var settings=opts.settings||{};
-  var heading=opts.heading||'';
-  var items=opts.items||null;
-  var lay=validateLayout(settings);
-  var cols=lay.cols,rows=lay.rows;
-  var perPage=cols*rows;
-  var pw=210,ph=297,mx=12,gt=22,mb=14;
-  var gw=pw-mx*2,gh=ph-gt-mb;
-  var cw=gw/cols,rh=gh/rows;
-  var totalPages=Math.max(1,Math.ceil(codes.length/perPage));
-  var streams=[];
-  var genDate=opts.generatedAt?new Date(opts.generatedAt):new Date();
-  var dstr=genDate.getFullYear()+'-'+('0'+(genDate.getMonth()+1)).slice(-2)+'-'+('0'+genDate.getDate()).slice(-2);
-  var useItems=items&&items.length===codes.length&&settings.showDetails!==false;
-  for(var p=0;p<totalPages;p++){
+  var streams=buildPages(codes,qrs,opts).map(function(ops){
     var cs=new CS();
-    if(settings.showHeading&&heading){
-      var hSize=p===0?16:9;
-      cs.fillColor(.06,.08,.12);
-      cs.textCentered('F2',hSize,mm(pw/2),mm(ph-12),heading);
-    }
-    for(var idx=0;idx<perPage;idx++){
-      var gi=p*perPage+idx;
-      if(gi>=codes.length)break;
-      var col=idx%cols;
-      var row=Math.floor(idx/cols);
-      var cx=mx+col*cw;
-      var cTop=ph-gt-row*rh;
-      var cBot=cTop-rh;
-      var qr=qrs[gi];
-      if(!qr)continue;
-      drawTag(cs,cx,cBot,cw,rh,qr,useItems?items[gi]:null,codes[gi],settings);
-    }
-    if(settings.showFooter){
-      cs.fillColor(.45,.49,.55);
-      if(heading){
-        var ft=heading+(settings.showFooterDate!==false?'  ·  '+dstr:'');
-        cs.text('F1',7,mm(mx),mm(8),ft);
-      }else if(settings.showFooterDate!==false){
-        cs.text('F1',7,mm(mx),mm(8),dstr);
+    ops.forEach(function(o){
+      if(o.t==='card'){
+        var box=[mm(o.x),mm(297-o.y-o.h),mm(o.w),mm(o.h),mm(Math.min(o.r,o.h/2))];
+        cs.fillColor(1,1,1);cs.roundRect.apply(cs,box);cs.fill();
+        if(o.border){cs.strokeColor(.8,.82,.86);cs.lineWidth(.7);cs.roundRect.apply(cs,box);cs.stroke()}
+      }else if(o.t==='qr'){
+        drawQrVector(cs,o.qr,mm(o.x),mm(297-o.y-o.s),mm(o.s));
+      }else if(o.t==='text'){
+        cs.fillColor.apply(cs,COLORS[o.color]);
+        cs.text(o.bold?'F2':'F1',mm(o.size),mm(o.x),mm(297-o.y),o.s);
       }
-    }
-    if(settings.showPageNumber){
-      var pn='Page '+(p+1)+' / '+totalPages;
-      cs.fillColor(.45,.49,.55);
-      cs.text('F1',7,mm(pw-mx)-textWidth(pn,'F1',7),mm(8),pn);
-    }
-    streams.push(cs.toString());
-  }
-  return assemble(streams,mm(pw),mm(ph));
+    });
+    return cs.toString();
+  });
+  return assemble(streams,mm(210),mm(297));
 }
-function pageCountFor(count,settings){var lay=validateLayout(settings||{});var pp=lay.cols*lay.rows;return Math.max(1,Math.ceil(count/pp))}
-global.PDFGenerator={generate:generate,pageCountFor:pageCountFor,validateLayout:validateLayout,textWidth:textWidth,tagRowsFor:tagRowsFor,drawTag:drawTag};
+function pageSvg(ops){
+  var e=global.Utils.escapeHtml,rgb=function(c){return 'rgb('+COLORS[c].map(function(v){return Math.round(v*255)}).join(',')+')'};
+  var out='<svg class="page-svg" viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg"><rect width="210" height="297" fill="#fff"/>';
+  ops.forEach(function(o){
+    if(o.t==='card'){
+      out+='<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" rx="'+Math.min(o.r,o.h/2)+'" style="fill:#fff;stroke:'+(o.border?'#ccd1db':'none')+';stroke-width:.25"/>';
+    }else if(o.t==='qr'){
+      var m=o.s/o.qr.size,path='';
+      for(var y=0;y<o.qr.size;y++)for(var x=0;x<o.qr.size;x++)if(o.qr.modules[y][x])path+='M'+(o.x+x*m).toFixed(3)+' '+(o.y+y*m).toFixed(3)+'h'+(m+.007).toFixed(3)+'v'+(m+.007).toFixed(3)+'h-'+(m+.007).toFixed(3)+'z';
+      out+='<path d="'+path+'" style="fill:#000"/>';
+    }else if(o.t==='text'){
+      var str=toL1(o.s);
+      out+='<text x="'+o.x+'" y="'+o.y+'" textLength="'+textWidth(str,o.bold?'F2':'F1',o.size)+'" lengthAdjust="spacingAndGlyphs" xml:space="preserve" style="font-family:Helvetica,Arial,sans-serif;font-size:'+o.size+'px;font-weight:'+(o.bold?700:400)+';fill:'+rgb(o.color)+'">'+e(str)+'</text>';
+    }else if(o.t==='hit'){
+      out+='<rect class="hit" data-idx="'+o.i+'" x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" style="fill:transparent;cursor:pointer"/>';
+    }
+  });
+  return out+'</svg>';
+}
+function pageCountFor(count,settings,items){var lay=fitLayout(settings||{},items);var pp=lay.cols*lay.rows;return Math.max(1,Math.ceil(count/pp))}
+global.PDFGenerator={generate:generate,pageCountFor:pageCountFor,validateLayout:validateLayout,textWidth:textWidth,tagRowsFor:tagRowsFor,buildPages:buildPages,pageSvg:pageSvg};
 })(window);
 
 /* ============ ZIP EXPORT ============ */
@@ -815,46 +830,20 @@ function parseCsv(text){
   while(rows.length&&rows[rows.length-1].every(function(x){return String(x).trim()===''}))rows.pop();
   return rows;
 }
-function normalizeHeader(h){return String(h||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function detectColumns(headerRow){
-  var map={article:-1,market:-1,palletId:-1,qty:-1,code:-1};
-  headerRow.forEach(function(h,i){
-    var nn=normalizeHeader(h);
-    if(nn==='ARTICLE'||nn==='ARTICLENO'||nn==='ARTICLECODE'||nn==='ART'||nn==='ARTNO')map.article=i;
-    else if(nn==='MARKET'||nn==='MKT'||nn==='COUNTRY'||nn==='MARKETPLACE')map.market=i;
-    else if(nn==='PALLETID'||nn==='PALLET'||nn==='PALLETNO'||nn==='PLT'||nn==='PLTID'||nn==='PALLETCODE')map.palletId=i;
-    else if(nn==='QTY'||nn==='QUANTITY'||nn==='PIECES'||nn==='PCS'||nn==='COUNT')map.qty=i;
-    else if((nn==='CODE'||nn==='QR'||nn==='BARCODE'||nn==='SKU')&&map.code<0)map.code=i;
-  });
-  return map;
-}
+/* First column = QR code. Headings come from the file's first non-empty row. */
 function rowsToItems(rows){
-  if(!rows||!rows.length)return {items:[],header:null,map:null};
-  var headerIdx=0;
-  var map=detectColumns(rows[0]);
-  var found=map.article>=0||map.market>=0||map.palletId>=0||map.qty>=0;
-  if(!found){
-    for(var r=0;r<Math.min(5,rows.length);r++){
-      var m=detectColumns(rows[r]);
-      if(m.article>=0||m.market>=0||m.palletId>=0||m.qty>=0){headerIdx=r;map=m;found=true;break}
-    }
+  var clean=function(v){return String(v==null?'':v).replace(/\s+/g,' ').trim()};
+  var h=0;while(h<(rows||[]).length&&!rows[h].some(clean))h++;
+  if(!rows||h>=rows.length)return {items:[],header:null};
+  var header=Array.from(rows[h],clean),items=[];
+  for(var i=h+1;i<rows.length;i++){
+    var row=rows[i],code=clean(row[0]);
+    if(!code)continue;
+    var fields=[];
+    for(var c=0;c<row.length;c++)fields.push({label:header[c]||'',value:clean(row[c])});
+    items.push({code:code,fields:fields});
   }
-  if(!found){map={article:0,market:1,palletId:2,qty:3,code:2};headerIdx=-1}
-  var startRow=found?headerIdx+1:0;
-  var items=[];
-  for(var i=startRow;i<rows.length;i++){
-    var row=rows[i];
-    var article=map.article>=0?String(row[map.article]||'').trim():'';
-    var market=map.market>=0?String(row[map.market]||'').trim():'';
-    var palletId=map.palletId>=0?String(row[map.palletId]||'').trim():'';
-    var qty=map.qty>=0?String(row[map.qty]||'').trim():'';
-    if(!palletId&&map.code>=0)palletId=String(row[map.code]||'').trim();
-    if(!article&&!market&&!palletId&&!qty)continue;
-    if(!palletId&&!article)continue;
-    var code=palletId||article||('ROW-'+(i+1));
-    items.push({article:article,market:market,palletId:palletId,qty:qty,code:code});
-  }
-  return {items:items,header:found?rows[headerIdx]:null,map:map};
+  return {items:items,header:header};
 }
 async function importFile(file){
   var name=(file.name||'').toLowerCase();
@@ -928,18 +917,13 @@ var DEFAULTS={
   theme:'light',duplicateMode:'warn',caseInsensitiveDuplicates:false,
   defaultHeadingMode:'datetime',backupReminderDays:7,lastBackupAt:null,
   pdf:{
-    paper:'a4',orientation:'portrait',columns:3,rows:4,qrSizeMM:48,ecc:'Q',
+    paper:'a4',orientation:'portrait',columns:2,rows:5,qrSizeMM:38,ecc:'Q',
     showLabel:true,showHeading:true,showBorder:true,showFooter:true,
     showFooterDate:true,showPageNumber:true,showDetails:true,
     /* --- QR tag design (new) --- */
     tagMarginMM:1.5,tagPaddingMM:3,tagRadiusMM:2.5,tagBorder:true,
-    tagUppercase:true,tagShowLabels:true,tagPrimaryLabel:'CODE',
-    tagFields:[
-      {key:'palletId',label:'PALLET ID',enabled:true},
-      {key:'article',label:'ARTICLE',enabled:true},
-      {key:'market',label:'MARKET',enabled:true},
-      {key:'qty',label:'QTY',enabled:true}
-    ]
+    tagUppercase:true,tagShowLabels:true,tagPrimaryLabel:'QR CODE',
+    tagFields:[{key:'palletId',label:'QR CODE',enabled:true},{key:'article',label:'ARTICLE',enabled:true},{key:'market',label:'MARKET',enabled:true},{key:'qty',label:'QTY',enabled:true}]
   }
 };
 var current=null;var listeners=[];
@@ -961,7 +945,8 @@ var Settings={
     if(!isFinite(c)||c<1)c=3;if(!isFinite(r)||r<1)r=4;
     p.columns=Math.max(1,Math.min(8,c));p.rows=Math.max(1,Math.min(10,r));
     var s=parseFloat(p.qrSizeMM);if(!isFinite(s)||s<=0)s=48;
-    var geo=PDFGenerator.validateLayout(p);p.qrSizeMM=geo.qrSize;
+    if(p.tagVersion!==3){if(p.tagVersion!==2){p.columns=2;p.rows=5;p.qrSizeMM=38;s=38;}p.tagVersion=3;p.tagPrimaryLabel='QR CODE';p.tagFields=[{key:'palletId',label:'QR CODE',enabled:true},{key:'article',label:'ARTICLE',enabled:true},{key:'market',label:'MARKET',enabled:true},{key:'qty',label:'QTY',enabled:true}];}
+    p.qrSizeMM=Math.max(12,Math.min(120,s));
     if(['L','M','Q','H'].indexOf(p.ecc)===-1)p.ecc='Q';
     p.paper='a4';p.orientation='portrait';
     /* --- QR tag design clamps --- */
@@ -973,12 +958,7 @@ var Settings={
     if(typeof p.tagShowLabels!=='boolean')p.tagShowLabels=true;
     if(!p.tagPrimaryLabel)p.tagPrimaryLabel='CODE';
     if(!Array.isArray(p.tagFields)||!p.tagFields.length){
-      p.tagFields=[
-        {key:'palletId',label:'PALLET ID',enabled:true},
-        {key:'article',label:'ARTICLE',enabled:true},
-        {key:'market',label:'MARKET',enabled:true},
-        {key:'qty',label:'QTY',enabled:true}
-      ];
+      p.tagFields=[{key:'palletId',label:'QR CODE',enabled:true},{key:'article',label:'ARTICLE',enabled:true},{key:'market',label:'MARKET',enabled:true},{key:'qty',label:'QTY',enabled:true}];
     }
   },
   onChange:function(fn){listeners.push(fn)},
@@ -995,7 +975,7 @@ var state={entries:[],stats:null,heading:'',codes:[],qrs:null,pdfBlob:null,pageC
 var PREVIEW_PAGE_SIZE=48;var els={};
 function cache(){
   els.heading=Utils.$('#gen-heading');els.codes=Utils.$('#gen-codes');els.stats=Utils.$('#gen-stats');
-  els.analyze=Utils.$('#gen-analyze');els.clear=Utils.$('#gen-clear');els.sample=Utils.$('#gen-paste-sample');
+  els.analyze=Utils.$('#gen-analyze');els.clear=Utils.$('#gen-clear');
   els.importBtn=Utils.$('#gen-import');els.importFile=Utils.$('#gen-import-file');els.importInfo=Utils.$('#gen-import-info');
   els.inputCard=Utils.$('#gen-input-card');els.reviewCard=Utils.$('#gen-review-card');
   els.reviewList=Utils.$('#gen-review-list');els.reviewBadge=Utils.$('#gen-review-badge');
@@ -1025,8 +1005,8 @@ function refreshStats(){
   h+='<span class="pill '+(s.duplicates?'warn':'')+'">Duplicates: <strong>'+s.duplicates+'</strong></span>';
   h+='<span class="pill">Unique: <strong>'+s.unique+'</strong></span>';
   if(s.invalid)h+='<span class="pill bad">Invalid: <strong>'+s.invalid+'</strong></span>';
-  h+='<span class="pill">Pages: <strong>'+PDFGenerator.pageCountFor(s.unique||0,st.pdf)+'</strong></span>';
-  if(state.importedItems)h+='<span class="pill ok">Pallet labels: <strong>'+state.importedItems.length+'</strong></span>';
+  h+='<span class="pill">Pages: <strong>'+PDFGenerator.pageCountFor(state.importedItems?s.valid:(s.unique||0),st.pdf,state.importedItems)+'</strong></span>';
+  if(state.importedItems)h+='<span class="pill ok">Excel rows: <strong>'+state.importedItems.length+'</strong></span>';
   els.stats.innerHTML=h;
 }
 function renderReview(){
@@ -1042,7 +1022,7 @@ function renderReview(){
     var sn=document.createElement('span');sn.className='review-sn';sn.textContent=(i+1);
     var code=document.createElement('span');code.className='review-code';
     var it=byCode[e.code];
-    if(it){var parts=[];if(it.article)parts.push('ART: '+it.article);if(it.market)parts.push('MKT: '+it.market);if(it.qty)parts.push('QTY: '+it.qty);code.textContent=e.code+(parts.length?'  ·  '+parts.join('  ·  '):'')}
+    if(it&&it.fields){code.textContent=it.fields.filter(function(f){return f.value}).map(function(f){return (f.label?f.label+': ':'')+f.value}).join('  ·  ')}
     else{code.textContent=e.code}
     row.appendChild(sn);row.appendChild(code);
     if(!e.valid){var tag=document.createElement('span');tag.className='review-tag invalid';tag.textContent='INVALID';tag.title=e.reason;row.appendChild(tag)}
@@ -1058,7 +1038,7 @@ function showReview(){
   if(!s||s.total===0){Utils.toast('Paste at least one code first.','warn');return}
   if(s.valid===0){Utils.toast('All entries are invalid. Please check the input.','error');return}
   var st=Settings.get();
-  if(s.duplicates>0&&st.duplicateMode==='remove'){
+  if(!state.importedItems&&s.duplicates>0&&st.duplicateMode==='remove'){
     var seen={};
     state.entries=state.entries.filter(function(e){var k=st.caseInsensitiveDuplicates?e.code.toLowerCase():e.code;if(seen[k])return false;seen[k]=true;return true});
     state.stats=Utils.computeStats(state.entries,s.empty,s.lineCount);
@@ -1079,17 +1059,55 @@ function setProgress(done,total,label){
   els.progressText.textContent=label||(done+' / '+total+' ('+pct+'%)');
 }
 function buildItemsForCodes(codes){
-  if(!state.importedItems)return null;
-  if(state.importedItems.length!==codes.length)return null;
-  for(var i=0;i<codes.length;i++){if(state.importedItems[i].code!==codes[i])return null}
-  return state.importedItems.slice();
+  var imp=state.importedItems;if(!imp)return null;
+  var j=0;
+  return codes.map(function(c){
+    while(j<imp.length&&imp[j].code!==c)j++;
+    return imp[j++]||{code:c,fields:[{label:'QR CODE',value:c}]};
+  });
+}
+function rebuild(){
+  if(!state.qrs)return;
+  var st=Settings.get();
+  state.items=buildItemsForCodes(state.codes);
+  state.pageCount=PDFGenerator.pageCountFor(state.codes.length,st.pdf,state.items);
+  state.pdfBlob=PDFGenerator.generate(state.codes,state.qrs,{heading:state.heading,settings:st.pdf,generatedAt:state.lastGeneratedAt,items:state.items});
+  els.resultBadge.textContent=state.codes.length+' codes · '+state.pageCount+' page'+(state.pageCount>1?'s':'');
+  state.saved=false;els.save.disabled=false;els.save.textContent='Save Batch';els.saveStatus.textContent='';
+  state.previewPage=0;renderPreview();
+}
+async function askHeading(current,ownId){
+  var v=await Utils.promptDialog({title:'Edit batch heading',message:'Enter the new name for this batch.',label:'Batch heading',value:current});
+  if(v===null)return null;
+  v=v.trim();if(!v||v===current)return null;
+  var other=await DB.getBatchByHeading(v);
+  if(other&&other.id!==ownId){Utils.toast('Another batch already uses that name.','warn');return null}
+  return v;
+}
+async function renameSaved(id,name){
+  var b=await DB.getBatch(id);if(!b)return;
+  b.heading=name;b.headingLower=name.toLowerCase();await DB.updateBatch(b);
+  var hist=await DB.getHistory();
+  for(var i=0;i<hist.length;i++)if(hist[i].batchId===id){hist[i].heading=name;await DB.addHistory(hist[i])}
+}
+async function renameCurrent(){
+  if(!state.qrs)return;
+  var id=state.savedBatchId,name=await askHeading(state.heading,id);if(!name)return;
+  var wasSaved=state.saved,label=els.save.textContent,off=els.save.disabled;
+  state.heading=name;els.heading.value=name;rebuild();
+  if(id){await renameSaved(id,name);state.saved=wasSaved;els.save.textContent=label;els.save.disabled=off}
+  Utils.toast('Heading updated.','success');
+}
+function syncSize(){
+  var p=Settings.get().pdf;
+  Utils.$('#gen-size').value=p.qrSizeMM;Utils.$('#gen-size-val').textContent=p.qrSizeMM;Utils.$('#gen-cols').value=p.columns;
 }
 async function generate(){
   if(state.busy)return;
   var codes=state.entries.filter(function(e){return e.valid}).map(function(e){return e.code});
   if(!codes.length){Utils.toast('No valid codes to generate.','warn');return}
   var st=Settings.get();
-  if(st.duplicateMode==='warn'&&state.stats&&state.stats.duplicates>0){
+  if(!state.importedItems&&st.duplicateMode==='warn'&&state.stats&&state.stats.duplicates>0){
     var ok=await Utils.confirmDialog({title:'Duplicates detected',message:state.stats.duplicates+' duplicate code(s) found in this batch.\n\nDo you want to generate the PDF including duplicates?',confirmText:'Generate with duplicates',cancelText:'Go back'});
     if(!ok)return;
   }
@@ -1113,12 +1131,12 @@ async function generate(){
     var items=buildItemsForCodes(codes);
     state.items=items;
     setProgress(0,1,'Building PDF…');await Utils.nextFrame();
-    var pc=PDFGenerator.pageCountFor(codes.length,st.pdf);
+    var pc=PDFGenerator.pageCountFor(codes.length,st.pdf,items);
     var blob=PDFGenerator.generate(codes,qrs,{heading:heading,settings:st.pdf,generatedAt:state.lastGeneratedAt,items:items});
     state.pdfBlob=blob;state.pageCount=pc;setProgress(null);
-    els.resultBadge.textContent=codes.length+' codes · '+pc+' page'+(pc>1?'s':'')+(items?' · pallet tags':'');
+    els.resultBadge.textContent=codes.length+' codes · '+pc+' page'+(pc>1?'s':'')+(items?'':'');
     els.saveStatus.textContent='';els.save.disabled=false;els.save.textContent='Save Batch';
-    state.previewPage=0;renderPreview();
+    state.previewPage=0;syncSize();renderPreview();
     await DB.addHistory({id:Utils.uuid(),heading:heading,createdAt:state.lastGeneratedAt,codeCount:codes.length,pageCount:pc,status:'generated',batchId:null});
   }catch(err){
     if(err&&err.message==='cancelled'){backToEditing()}
@@ -1131,54 +1149,13 @@ async function generate(){
 function renderPreview(){
   if(!state.qrs)return;
   els.grid.innerHTML='';els.pager.innerHTML='';
-  var st=Settings.get();
-  var total=state.qrs.length;
-  var start=state.previewPage*PREVIEW_PAGE_SIZE;
-  var end=Math.min(start+PREVIEW_PAGE_SIZE,total);
-  var frag=document.createDocumentFragment();
-  for(var i=start;i<end;i++){
-    (function(idx){
-      var item=(state.items&&state.items.length===total)?state.items[idx]:null;
-      var rows=PDFGenerator.tagRowsFor(item,state.codes[idx],st.pdf);
-
-      var card=document.createElement('div');
-      card.className='tag-card';
-      card.title='Click to download PNG · #'+(idx+1);
-
-      var qrWrap=document.createElement('div');qrWrap.className='tag-qr';
-      var canvas=document.createElement('canvas');
-      QRCodeEncoder.drawToCanvas(state.qrs[idx],canvas,256,4);
-      qrWrap.appendChild(canvas);
-      card.appendChild(qrWrap);
-
-      var info=document.createElement('div');info.className='tag-info';
-      rows.forEach(function(r){
-        var line=document.createElement('div');line.className='tag-line';
-        if(r.label){
-          var lab=document.createElement('span');lab.className='tag-label';lab.textContent=r.label;
-          line.appendChild(lab);
-        }
-        var val=document.createElement('span');
-        val.className='tag-value'+(r.primary?' primary':'');
-        val.textContent=r.value;
-        line.appendChild(val);
-        info.appendChild(line);
-      });
-      card.appendChild(info);
-
-      card.addEventListener('click',function(){downloadSingle(idx)});
-      frag.appendChild(card);
-    })(i);
-  }
-  els.grid.appendChild(frag);
-  if(total>PREVIEW_PAGE_SIZE){
-    var tpages=Math.ceil(total/PREVIEW_PAGE_SIZE);
-    var prev=document.createElement('button');prev.className='btn btn-ghost btn-sm';prev.textContent='← Previous';prev.disabled=state.previewPage===0;
-    prev.addEventListener('click',function(){state.previewPage--;renderPreview()});
-    var lab=document.createElement('span');lab.className='muted';lab.textContent='Page '+(state.previewPage+1)+' of '+tpages+' · '+total+' QR tags';
-    var next=document.createElement('button');next.className='btn btn-ghost btn-sm';next.textContent='Next →';next.disabled=state.previewPage>=tpages-1;
-    next.addEventListener('click',function(){state.previewPage++;renderPreview()});
-    els.pager.appendChild(prev);els.pager.appendChild(lab);els.pager.appendChild(next);
+  var pages=PDFGenerator.buildPages(state.codes,state.qrs,{heading:state.heading,settings:Settings.get().pdf,generatedAt:state.lastGeneratedAt,items:state.items});
+  var start=state.previewPage*4;
+  els.grid.innerHTML=pages.slice(start,start+4).map(PDFGenerator.pageSvg).join('');
+  Utils.$$('.hit',els.grid).forEach(function(r){r.addEventListener('click',function(){downloadSingle(+r.getAttribute('data-idx'))})});
+  if(pages.length>4){
+    var btn=function(label,off,step){var b=document.createElement('button');b.className='btn btn-ghost btn-sm';b.textContent=label;b.disabled=off;b.addEventListener('click',function(){state.previewPage+=step;renderPreview()});els.pager.appendChild(b)};
+    btn('Previous',state.previewPage===0,-1);btn('Next',start+4>=pages.length,1);
   }
 }
 function downloadSingle(idx){
@@ -1219,7 +1196,7 @@ async function saveBatch(){
     var recs=state.codes.map(function(c,i){return{id:Utils.uuid(),batchId:bid,code:c,serialNumber:i+1,createdAt:now}});
     await DB.saveBatch(batch,recs);
     state.saved=true;state.savedBatchId=bid;
-    els.save.textContent='Saved ✓';
+    els.save.textContent='Saved';
     els.saveStatus.textContent='Saved to library on '+Utils.formatDateTime(now)+'.';
     var hist=await DB.getHistory();
     var entry=hist.filter(function(h){return h.heading===heading&&!h.batchId})[0];
@@ -1254,26 +1231,27 @@ async function handleImport(ev){
     state.importedItems=result.items;
     els.codes.value=result.items.map(function(it){return it.code}).join('\n');
     refreshStats();
-    var info='Imported '+result.items.length+' pallet record'+(result.items.length>1?'s':'')+'.';
+    var info='Imported '+result.items.length+' row'+(result.items.length>1?'s':'')+'.';
     if(result.header){var cols=result.header.filter(function(h){return String(h).trim()!==''});if(cols.length)info+=' Columns: '+cols.join(', ')+'.'}
-    info+=' Pallet details will print beside each QR.';
+    info+=' The first column is the QR code.';
     if(els.importInfo)els.importInfo.textContent=info;
-    Utils.toast('Imported '+result.items.length+' pallet records.','success');
+    Utils.toast('Imported '+result.items.length+' rows.','success');
     showReview();
   }catch(e){
     console.error(e);Utils.toast('Import failed: '+(e.message||e),'error');
   }
 }
+var started=false;
 function init(){
+  if(started){rebuild();return}
+  started=true;
   cache();
+  bindExtras();
+  Utils.$('#gen-rename').addEventListener('click',renameCurrent);
   els.codes.addEventListener('input',Utils.debounce(refreshStats,150));
   els.heading.addEventListener('input',function(){state.heading=els.heading.value});
   els.analyze.addEventListener('click',showReview);
   els.clear.addEventListener('click',function(){els.codes.value='';refreshStats()});
-  els.sample.addEventListener('click',function(){
-    els.codes.value=['78RMB3P67DNW','EWA7PGDASN7E','M364EEL8TADE','M3A85AC8BYCP','W49TX77Q4XDC','RDMAM8BWYS75','KF9LLX3WL74K','D5HCPGD7GW9Y','D5HES6L7S4S6','9JAQDWR7YM3N','TCG8BMJWF8RE','TCQPYJHWYM3N'].join('\n');
-    refreshStats();Utils.toast('Sample codes inserted.','success');
-  });
   els.importBtn.addEventListener('click',function(){els.importFile.click()});
   els.importFile.addEventListener('change',handleImport);
   els.removeDupes.addEventListener('click',function(){
@@ -1292,13 +1270,18 @@ function init(){
   els.restart.addEventListener('click',function(){resetAll(false)});
   refreshStats();
 }
-global.GeneratorView={init:init,resetAll:resetAll,state:state};
+function bindExtras(){
+  Utils.$('#gen-size').addEventListener('input',function(){Utils.$('#gen-size-val').textContent=this.value});
+  Utils.$('#gen-size').addEventListener('change',function(){Settings.update({pdf:{qrSizeMM:+this.value}}).then(rebuild)});
+  Utils.$('#gen-cols').addEventListener('change',function(){Settings.update({pdf:{columns:+this.value}}).then(rebuild)});
+}
+global.GeneratorView={askHeading:askHeading,renameSaved:renameSaved,init:init,resetAll:resetAll,state:state};
 })(window);
 
 /* ============ TAG DESIGN SETTINGS UI (auto-injected) ============ */
 (function(global){
 'use strict';
-var FIELD_DEFS=[{key:'palletId',label:'PALLET ID'},{key:'article',label:'ARTICLE'},{key:'market',label:'MARKET'},{key:'qty',label:'QTY'}];
+var FIELD_DEFS=[{key:'palletId',label:'QR CODE'},{key:'article',label:'ARTICLE'},{key:'market',label:'MARKET'},{key:'qty',label:'QTY'}];
 function normalize(pdf){
   if(!Array.isArray(pdf.tagFields)||!pdf.tagFields.length){
     pdf.tagFields=FIELD_DEFS.map(function(f){return {key:f.key,label:f.label,enabled:true}});
@@ -1319,7 +1302,7 @@ function buildCard(pdf){
   pdf.tagFields.forEach(function(f,i){
     var def=FIELD_DEFS.filter(function(d){return d.key===f.key})[0]||{label:f.key};
     fieldsHtml+='<div class="settings-row">'
-      +'<div class="label-col"><strong>'+esc(def.label)+'</strong><span>Data field: '+esc(f.key)+'</span></div>'
+      +'<div class="label-col"><strong>'+esc(def.label)+'</strong><span>Name printed on the tag</span></div>'
       +'<div class="control-col" style="display:flex;gap:8px;align-items:center">'
       +'<input type="text" data-set="tagFields.'+i+'.label" value="'+esc(f.label||def.label)+'" style="width:130px;text-transform:uppercase" maxlength="24">'
       +'<label class="switch"><input type="checkbox" data-set="tagFields.'+i+'.enabled"'+(f.enabled!==false?' checked':'')+'><span></span></label>'
@@ -1335,7 +1318,7 @@ function buildCard(pdf){
     +'<div class="settings-row"><div class="label-col"><strong>Card margin</strong><span>Gap between tag and cell edge (mm).</span></div><div class="control-col"><input type="number" data-set="tagMarginMM" min="0" max="6" step="0.5" value="'+(pdf.tagMarginMM==null?1.5:pdf.tagMarginMM)+'"></div></div>'
     +'<div class="settings-row"><div class="label-col"><strong>Inner padding</strong><span>Space inside the tag (mm).</span></div><div class="control-col"><input type="number" data-set="tagPaddingMM" min="0" max="10" step="0.5" value="'+(pdf.tagPaddingMM==null?3:pdf.tagPaddingMM)+'"></div></div>'
     +'<div class="settings-row"><div class="label-col"><strong>Corner radius</strong><span>Rounded corner size (mm).</span></div><div class="control-col"><input type="number" data-set="tagRadiusMM" min="0" max="10" step="0.5" value="'+(pdf.tagRadiusMM==null?2.5:pdf.tagRadiusMM)+'"></div></div>'
-    +fieldsHtml;
+    ;
 
   card.addEventListener('change',function(ev){
     var el=ev.target;var key=el.getAttribute('data-set');if(!key)return;
@@ -1453,6 +1436,7 @@ function renderLibrary(){
         +'<div class="batch-meta">'+Utils.formatDateTime(b.createdAt)+' · '+(b.pageCount||1)+' page(s)</div></div>'
         +'<div class="batch-actions">'
         +'<button class="btn btn-sm" data-batch="'+b.id+'">Open</button>'
+        +'<button class="btn btn-ghost btn-sm" data-batch-rename="'+b.id+'">Rename</button>'
         +'<button class="btn btn-ghost btn-sm" data-batch-pdf="'+b.id+'">PDF</button>'
         +'<button class="btn btn-danger btn-sm" data-batch-del="'+b.id+'">Delete</button>'
         +'</div></div>';
@@ -1461,6 +1445,8 @@ function renderLibrary(){
     host.innerHTML=html;
   });
 }
+function encodeAll(codes){var e=Settings.get().pdf.ecc;return codes.map(function(c){return QRCodeEncoder.encode(c,e)})}
+function batchOpts(b){return {heading:b.heading,settings:Settings.get().pdf,generatedAt:b.createdAt,items:b.items||b.codes.map(function(c){return {palletId:c}})}}
 function renderHistory(){
   var host=document.getElementById('history-list');if(!host)return;
   DB.getHistory().then(function(list){
@@ -1545,10 +1531,25 @@ document.addEventListener('click',function(e){
     });
     return;
   }
+  var ren=e.target.closest&&e.target.closest('[data-batch-rename]');
+  if(ren){
+    var rid=ren.getAttribute('data-batch-rename'),inBatch=!!ren.closest('#batch-content');
+    DB.getBatch(rid).then(async function(b){
+      if(!b)return;
+      var name=await GeneratorView.askHeading(b.heading,rid);if(!name)return;
+      await GeneratorView.renameSaved(rid,name);
+      if(GeneratorView.state.savedBatchId===rid){GeneratorView.state.heading=name;document.getElementById('gen-heading').value=name}
+      if(inBatch)document.querySelector('#batch-content h1').textContent=name;
+      if(inBatch){var box=document.querySelector('#batch-content .page-grid');box.innerHTML=PDFGenerator.buildPages(b.codes,encodeAll(b.codes),batchOpts(Object.assign(b,{heading:name}))).slice(0,4).map(PDFGenerator.pageSvg).join('')}
+      else renderLibrary();
+      Utils.toast('Heading updated.','success');
+    });
+    return;
+  }
   var pdfBtn=e.target.closest&&e.target.closest('[data-batch-pdf]');
   if(pdfBtn){
     var bid=pdfBtn.getAttribute('data-batch-pdf');
-    DB.getBatch(bid).then(function(b){if(b&&b.pdfBlob)Utils.downloadBlob(b.pdfBlob,Utils.sanitizeFilename(b.heading,'batch')+'_QR_Tags.pdf');else Utils.toast('No PDF stored for this batch.','warn')});
+    DB.getBatch(bid).then(function(b){if(b)Utils.downloadBlob(PDFGenerator.generate(b.codes,encodeAll(b.codes),batchOpts(b)),Utils.sanitizeFilename(b.heading,'batch')+'_QR_Tags.pdf')});
     return;
   }
   var row=e.target.closest&&e.target.closest('[data-batch]');
@@ -1558,12 +1559,10 @@ document.addEventListener('click',function(e){
       if(!b)return;
       var host=document.getElementById('batch-content');
       var html='<header class="view-header"><div><h1>'+Utils.escapeHtml(b.heading)+'</h1><p class="muted">'+Utils.formatDateTime(b.createdAt)+' · '+b.codeCount+' codes</p></div>'
-        +'<button class="btn" data-batch-pdf="'+b.id+'">Download PDF</button></header>';
+        +'<div><button class="btn" data-batch-rename="'+b.id+'">Edit Heading</button> <button class="btn" data-batch-pdf="'+b.id+'">Download PDF</button></div></header>';
       html+='<div class="card"><div class="qr-grid">';
-      b.codes.slice(0,48).forEach(function(c,i){
-        html+='<div class="tag-card"><div class="tag-info"><div class="tag-line"><span class="tag-label">CODE</span><span class="tag-value primary">'+Utils.escapeHtml(c)+'</span></div></div></div>';
-      });
       html+='</div></div>';
+      html=html.replace('<div class="qr-grid"></div>','<div class="page-grid">'+PDFGenerator.buildPages(b.codes,encodeAll(b.codes),batchOpts(b)).slice(0,4).map(PDFGenerator.pageSvg).join('')+'</div>');
       host.innerHTML=html;
       go('batch');
       var sec=document.getElementById('view-batch');
@@ -1608,6 +1607,48 @@ window.addEventListener('load',function(){
   });
 });
 })(window);
+</script>
+<script>
+/* ============ SVG ICON SET (24px grid, 2px stroke) ============ */
+(function(){
+var P={
+ home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
+ qr:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v.01M21 18v3h-3M14 21v.01"/>',
+ library:'<path d="M3 6a2 2 0 012-2h4l2 3h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+ history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ settings:'<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ backup:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+ moon:'<path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+ download:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+ save:'<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ check:'<path d="M4 12l5 5L20 6"/>',
+ open:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+ left:'<path d="M15 5l-7 7 7 7"/>',
+ right:'<path d="M9 5l7 7-7 7"/>',
+ restart:'<path d="M4 12a8 8 0 103-6.2M4 4v4h4"/>'
+};
+function svg(n,c){return '<svg class="i '+(c||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+P[n]+'</svg>'}
+function all(q){return document.querySelectorAll(q)}
+var views={dashboard:'home',generator:'qr',library:'library',history:'history',settings:'settings',backup:'backup'};
+all('[data-view] > svg').forEach(function(e){e.outerHTML=svg(views[e.parentNode.getAttribute('data-view')])});
+[['#menu-btn svg','menu'],['.search-icon','search','search-icon'],['.ico-sun','sun','ico-sun'],['.ico-moon','moon','ico-moon']].forEach(function(r){var e=document.querySelector(r[0]);if(e)e.outerHTML=svg(r[1],r[2])});
+var B=[['[data-go="generator"]','plus'],['#gen-analyze','check'],['#gen-import,#bk-import','upload'],['#gen-clear,#history-clear,[data-batch-del],.review-item .btn','trash'],
+['#gen-remove-dupes','trash'],['#gen-keep-dupes','check'],['#gen-back','left'],['#gen-generate','qr'],['#gen-pdf-download,[data-batch-pdf],#bk-export','download'],
+['#gen-pdf-preview','eye'],['#gen-rename,[data-batch-rename]','edit'],['#gen-save','save'],['#gen-restart','restart'],['button.btn[data-batch]','open']];
+function paint(){
+  B.forEach(function(r){all(r[0]).forEach(function(b){if(b.tagName==='BUTTON'&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',svg(r[1]))})});
+  all('.pager button').forEach(function(b){if(!b.querySelector('svg'))b.insertAdjacentHTML(b.textContent==='Next'?'beforeend':'afterbegin',svg(b.textContent==='Next'?'right':'left'))});
+}
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});paint();
+})();
 </script>
 </body>
 </html>
